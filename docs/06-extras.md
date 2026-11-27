@@ -42,3 +42,7 @@ nautilus /mnt/disco
 ```
 
 Esto permite leer y copiar si el montaje tiene éxito. No fuerces el montaje en escritura ni formatees. Para reparar NTFS usa Windows y su herramienta chkdsk después del respaldo. El montaje manual se pierde al reiniciar.
+
+## Dock alternativo con carpetas
+
+Consulta [Dhruva Dock](07-dhruva-dock.md) para instalar el dock alternativo y restaurar Ubuntu Dock si es necesario.

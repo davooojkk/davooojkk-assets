@@ -18,6 +18,7 @@ Guía en español para instalar Ubuntu junto a Windows, configurar un menú GRUB
 | 04 | [Orden opcional: Ubuntu, Windows, recuperación](docs/04-orden.md) |
 | 05 | [Diagnóstico y recuperación](docs/05-recuperacion.md) |
 | Extra | [Personalización de escritorio y acceso NTFS](docs/06-extras.md) |
+| Extra | [Dhruva Dock y carpetas de aplicaciones](docs/07-dhruva-dock.md) |
 
 ## Inicio rápido (Ubuntu y Windows ya instalados)
 
