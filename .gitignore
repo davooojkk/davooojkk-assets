@@ -1,0 +1,6 @@
+*.bak
+*.log
+*.backup
+*.disabled
+grub-diagnostico.txt
+.env

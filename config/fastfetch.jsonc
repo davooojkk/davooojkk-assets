@@ -1,0 +1,5 @@
+{
+  "logo": {"type": "builtin", "source": "ubuntu", "color": {"1": "magenta", "2": "white", "3": "magenta"}},
+  "display": {"separator": "  │  ", "color": {"keys": "magenta", "title": "magenta"}},
+  "modules": ["break", {"type": "custom", "format": "FORTIS TI // DAVY ASSETS"}, "separator", "os", "kernel", "uptime", "de", "shell", "terminal", "cpu", "gpu", "memory", "disk", "separator", "colors", "break"]
+}

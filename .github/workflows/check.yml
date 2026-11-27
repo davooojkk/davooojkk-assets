@@ -1,0 +1,10 @@
+name: Validate repository
+on: [push, pull_request]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: for f in scripts/*.sh; do bash -n "$f" || exit 1; done
+      - run: python3 -m json.tool config/fastfetch.jsonc >/dev/null
+      - run: test -s assets/grub-wall-pink.png
