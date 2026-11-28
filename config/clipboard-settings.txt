@@ -1,0 +1,17 @@
+# key | GVariant value
+history-size|50
+show-search-bar|true
+show-private-mode|true
+show-clear-history-button|true
+show-pin-button|true
+show-delete-button|true
+open-at-cursor|true
+cache-only-favorites|true
+cache-images|false
+notify-on-copy|false
+confirm-clear|true
+confirm-pinned-delete|true
+paste-on-select|false
+enable-keybindings|true
+toggle-menu|['<Super>v']
+private-mode-binding|['<Control><Alt><Shift>v']

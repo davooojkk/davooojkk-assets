@@ -1,69 +1,123 @@
-# FORTIS TI // DAVY ASSETS
+# davooojkk assets
 
-![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04_LTS-FF007F?style=flat-square) ![UEFI](https://img.shields.io/badge/Boot-UEFI%20%2F%20GRUB-09090B?style=flat-square) ![Theme](https://img.shields.io/badge/Theme-WhiteSur%20Liquid%20Chrome-FF007F?style=flat-square)
+**BlackPink edition · v2.0.0-preview.4**
 
-Guía en español para instalar Ubuntu junto a Windows, configurar un menú GRUB permanente y personalizarlo con WhiteSur y un fondo Liquid Chrome negro y rosa neón. Todo lo relativo a GRUB se realiza desde la terminal.
+Postinstalación modular de Ubuntu Desktop + GNOME. No es una distribución, ISO ni instalador de particiones. No cambia el nombre del sistema operativo.
 
-![Wallpaper Fortis](assets/grub-wall-pink.png)
+## Estado
 
-> La imagen es el wallpaper incluido, no una captura del menú final.
+Vista previa para Ubuntu 24.04/26.04 y GNOME 46–51 (objetivos, no certificación de compatibilidad). Se comprueba la versión real al iniciar. Wayland recomendado. El instalador y la estructura deben probarse en VM y laptop antes de publicar una release estable.
 
-## Ruta de instalación
+## Inicio rápido
 
-| Paso | Documento |
+Desde una terminal GNOME, como usuario normal (no `sudo bash install.sh`):
+
+```bash
+bash install.sh --dry-run
+bash install.sh
+```
+
+Por defecto: desktop + terminal + browser + store + keyboard + blur + clipboard + tiling + btop. El historial del portapapeles es parte del perfil base; para omitirlo elige explícitamente los demás módulos. Plymouth es opcional y requiere confirmación. El instalador puede pedir contraseña sudo, descargar dependencias y ejecutar instaladores externos. Revisar código y procedencia antes de usar. Para seleccionar módulos:
+
+```bash
+bash install.sh --desktop --terminal --browser --store --keyboard --gestures --blur --clipboard --tiling --btop
+# Después de importar datos a Brave Origin, si quieres eliminar Firefox:
+bash install.sh --debloat
+# Guardar trabajo y cerrar sesión, volver a entrar:
+bash install.sh --finish
+bash install.sh --doctor
+```
+
+`--finish` configura y activa Dhruva, Blur My Shell, Clipboard Indicator y Tiling Shell. No deshabilita Ubuntu Dock hasta confirmación visual. Los gestos avanzados se configuran desde las preferencias de la extensión; dependen del hardware y versión. No reinicia ni cierra sesión automáticamente.
+
+## Features
+
+| Módulo | Qué hace |
 |---|---|
-| 01 | [Preparar Windows e instalar Ubuntu](docs/01-instalacion.md) |
-| 02 | [Configurar dual boot y menú permanente](docs/02-dual-boot.md) |
-| 03 | [Instalar WhiteSur y aplicar Liquid Chrome](docs/03-tema.md) |
-| 04 | [Orden opcional: Ubuntu, Windows, recuperación](docs/04-orden.md) |
-| 05 | [Diagnóstico y recuperación](docs/05-recuperacion.md) |
-| Extra | [Personalización de escritorio y acceso NTFS](docs/06-extras.md) |
-| Extra | [Dhruva Dock y carpetas de aplicaciones](docs/07-dhruva-dock.md) |
+| desktop | Orchis Pink Dark GTK3/4 + libadwaita, WhiteSur Pink, acento rosa si existe, cursor Material Bibata Pink Rose, wallpaper, botones a izquierda, atajos y Dhruva |
+| terminal | Kitty, JetBrainsMono Nerd Font, Fastfetch con marca davooojkk assets, monitor de sistema, atajos |
+| browser | Brave Origin estable (`brave-origin`) mediante APT oficial, predeterminado; gratis en Linux (puede requerir activación inicial). No elimina Brave estándar existente. |
+| store | Flatpak y Linux Theme Store de Flathub |
+| keyboard | Español (Latinoamérica) y Portugués (Brasil/ABNT2); Super+Espacio y Super+Shift+Espacio, conserva otros teclados, distribución global |
+| gestures | Tap-to-click, scroll de dos dedos, natural; extensión opcional compatible GNOME 49–51 |
+| blur | Blur My Shell: panel, overview, carpetas y bloqueo, modo ahorro; sin blur de aplicaciones ni del dock de terceros |
+| clipboard | Clipboard Indicator: Win+V, búsqueda, favoritos, 50 entradas, modo privado, persistencia solo de favoritos |
+| tiling | Tiling Shell: Snap Assist, zonas, sugerencias, bordes rosa, márgenes de 8 px |
+| btop | Monitor de sistema con tema BlackPink, mantiene otros ajustes |
+| plymouth | Animación de inicio negra y rosa, logo propio, basada en el spinner nativo; confirmación y respaldo |
+| debloat | Eliminar Firefox (Snap/APT) y juegos opcionales, individualmente y con confirmación |
+| dualboot | Detectar Windows existente en UEFI, menú GRUB permanente, respaldo |
+| grub-theme | WhiteSur + wallpaper BlackPink para GRUB, respaldo |
+| finish | Activar extensiones después de relogin |
+| doctor | Diagnóstico sin modificaciones |
 
-## Inicio rápido (Ubuntu y Windows ya instalados)
-
-Desde la raíz de este repositorio:
-
-```bash
-sudo apt update
-sudo apt install git os-prober efibootmgr
-bash scripts/diagnostico.sh
-sudo bash scripts/dualboot.sh
-```
-
-Revisa que Windows aparezca en el menú generado. Reinicia y prueba ambos sistemas antes de personalizar.
+## Módulos nuevos / actualizar un equipo existente
 
 ```bash
-git clone --depth=1 https://github.com/vinceliuice/grub2-themes.git ~/grub2-themes
-cd ~/grub2-themes
-sudo ./install.sh -t whitesur -i white -s 1080p -b
+bash install.sh --blur --clipboard --tiling --btop
+# Cierra sesión y vuelve a entrar; después:
+bash install.sh --finish
+btop
 ```
 
-Regresa a la raíz de este repositorio y ejecuta:
+Plymouth se puede aplicar sin dual boot:
 
 ```bash
-sudo bash scripts/tema.sh
+bash install.sh --plymouth
 ```
 
-Comprueba la salida antes de reiniciar. El script conserva la estructura gráfica del tema y crea una variante independiente. Para un resultado más discreto, no recolorea los PNG del selector.
+No modifica GRUB ni particiones. Personaliza una copia del spinner instalado con animación rosa y marca davooojkk assets, mantiene el plugin nativo de mensajes y contraseña. Requiere Ubuntu con initramfs-tools y alternativa default.plymouth. Regenera solo el initramfs del kernel actual; no fuerza el parámetro splash. Antes de reiniciar, revisar el resultado y el respaldo; probar primero en VM, especialmente con cifrado. No es una modificación de GDM. [Guía de extras](docs/extras.md).
 
-## Entorno y alcance
+## Teclados: Español LATAM y Português Brasil
 
-El registro original corresponde a Ubuntu 26.04.1 LTS, GNOME 50.1, GRUB 2.14 y una instalación UEFI con Windows detectado. El menú y el fondo personalizado funcionaron en ese equipo. Los scripts de este repositorio son una reconstrucción revisada, no una copia de la configuración final del equipo ni una prueba real de arranque. No se presupone el nombre de disco ni UUID de otros equipos. La edición exacta de Windows no se confirmó.
+Incluido por defecto; para aplicarlo sin reinstalar el escritorio:
 
-No se formatean discos, reinstala GRUB ni modifica la partición EFI mediante los scripts. Aun así, modificar el arranque requiere copia de seguridad, acceso al menú UEFI y medio de recuperación. Si usas BitLocker, guarda la clave de recuperación antes de comenzar. No ejecutes los scripts en una sesión live ni en un equipo BIOS/Legacy.
+```bash
+bash install.sh --keyboard
+```
 
-## Identidad visual
+Se agregan `latam` y `br` al inicio de la lista de fuentes de GNOME, sin borrar las demás. No se fuerza la fuente activa ni se cambia el idioma del sistema, la consola TTY o GDM. `Super+Espacio` cambia de teclado y `Super+Shift+Espacio` recorre en sentido inverso; la selección es global. Si hay más de dos fuentes, el atajo recorre todas. Para dejar únicamente las dos solicitadas y consultar la configuración, ver [Atajos y gestos](docs/shortcuts.md). El respaldo incluye las fuentes de entrada y los atajos.
 
-Negro `#000000`, rosa neón `#FF007F`, rosa claro `#FF80BF`, blanco rosado `#F4E4EF`. El fondo fue generado con IA para este proyecto. WhiteSur es un proyecto externo de [vinceliuice](https://github.com/vinceliuice/grub2-themes); se instala desde su repositorio y conserva su licencia original. No redistribuimos sus archivos.
+## Dual boot opcional
 
-## Referencias
+**Windows y Ubuntu deben estar instalados y arrancar previamente.** Guardar clave BitLocker y USB de recuperación. No modifica particiones, no reinstala GRUB y no cambia el orden UEFI. No usar en modo Live o Legacy. Probar ambos sistemas antes de aplicar el tema.
 
-- [Instalación oficial de Ubuntu Desktop](https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/)
-- [Manual GNU GRUB](https://www.gnu.org/software/grub/manual/grub/grub.html)
-- [Configuración de GRUB](https://www.gnu.org/software/grub/manual/grub/html_node/Simple-configuration.html)
-- [WhiteSur / grub2-themes](https://github.com/vinceliuice/grub2-themes)
+```bash
+bash install.sh --dualboot
+# Revisar resultados; reiniciar manualmente y probar ambos sistemas.
+bash install.sh --grub-theme
+# Revisar resultados antes de reiniciar.
+```
 
-## Contribuciones
+Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--dualboot`.
 
-Reporta la versión de Ubuntu, GRUB, modo de arranque y pasos para reproducir el problema. No publiques claves de BitLocker, UUID, nombres de usuario ni logs privados sin revisarlos. Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+## Personalización y límites
+
+- Nautilus: GTK4/libadwaita requiere aplicar Orchis con `-l`; puede afectar otras aplicaciones GTK4 y actualizaciones. Se respalda `~/.config/gtk-4.0`. Las aplicaciones sandbox pueden no respetar todos los temas.
+- Cursor: busca el directorio XCursor Pink Rose con `left_ptr` real. Si no existe, se detiene; no declara éxito falso. Si el nombre cambia, ajustar detector. Algunas apps pueden necesitar relogin o configuración específica.
+- Lockscreen: comparte wallpaper de GNOME cuando la versión lo admite; no cambia GDM ni promete eliminar el blur. Lockscreen Studio o Live Lock Screen son candidatos opcionales para una fase posterior, requieren pruebas.
+- WhiteSur es iconografía inspirada en macOS; la variante Pink cambia también otros iconos, no se afirma que sean iconos oficiales Apple.
+- No fuerza compatibilidad de extensiones, no elimina servicios esenciales, no borra perfiles de navegador, no hace `autoremove` automático.
+- Los instaladores de temas externos siguen su propia licencia. Se registra el commit clonado; todavía no se han fijado versiones de todos los repositorios. Antes de una release estable, fijar commits y hashes y revisar código.
+- `--dry-run` solo muestra los módulos; no simula los comandos internos ni prueba el sistema.
+- La imagen original no está incluida en este ZIP: se descarga desde un commit fijo del repo anterior, o se usa `assets/blackpink.png` si existe. Preservar ese commit o incorporar el recurso propio al publicar.
+
+## Recuperación
+
+Los logs y respaldos están en `~/.local/state/davooojkk-assets/backup-*`. Cada ejecución genera uno nuevo: usar el de **antes** del cambio que se quiere revertir, no necesariamente el más reciente.
+
+```bash
+ls -dt ~/.local/state/davooojkk-assets/backup-*
+bash restore.sh /ruta/al/backup
+```
+
+Restaura ajustes GNOME y archivos enumerados, no desinstala paquetes ni todos los recursos nuevos. Ver `docs/recovery.md` para GRUB, Plymouth y cursor. Revisar logs antes de compartir (pueden contener datos de máquina).
+
+## Documentación
+
+- [Atajos y gestos](docs/shortcuts.md)
+- [Pruebas y roadmap](docs/testing.md)
+- [Recuperación](docs/recovery.md)
+- [Fuentes y licencias](docs/sources.md)
+
+- [Extras BlackPink](docs/extras.md)

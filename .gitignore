@@ -1,6 +1,4 @@
-*.bak
+__pycache__/
+*.pyc
 *.log
-*.backup
-*.disabled
-grub-diagnostico.txt
 .env

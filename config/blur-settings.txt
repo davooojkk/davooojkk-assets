@@ -1,0 +1,15 @@
+# schema suffix | key | GVariant value
+base|power-saver|true
+panel|blur|true
+panel|static-blur|true
+panel|override-background|true
+panel|force-light-text|true
+panel|customize|true
+panel|sigma|30
+panel|brightness|0.60
+overview|blur|true
+appfolder|blur|true
+lockscreen|blur|true
+screenshot|blur|true
+dash-to-dock|blur|false
+applications|blur|false
