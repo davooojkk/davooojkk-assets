@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-preview.5
+
+- Fix: detect actual case-sensitive Orchis-Pink-Dark theme name and verify GTK3/GTK4 CSS rather than relying on index.theme.
+
 ## 2.0.0-preview.4
 
 Añade módulo `keyboard` al perfil predeterminado: XKB Español LATAM y Portugués Brasil, Super+Espacio y Super+Shift+Espacio, selección global y conservación de otras fuentes. Incorpora verificación, respaldo/restauración, diagnóstico y pruebas de combinación idempotente. No modifica locales del sistema.

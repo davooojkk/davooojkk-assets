@@ -1,6 +1,6 @@
 # davooojkk assets
 
-**BlackPink edition · v2.0.0-preview.4**
+**BlackPink edition · v2.0.0-preview.5**
 
 Postinstalación modular de Ubuntu Desktop + GNOME. No es una distribución, ISO ni instalador de particiones. No cambia el nombre del sistema operativo.
 
