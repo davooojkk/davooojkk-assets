@@ -52,13 +52,6 @@ printf '[Icon Theme]\nInherits=%s\n' "$name" > "$HOME/.icons/default/index.theme
 set_key "$interface" cursor-theme "$name"
 set_key "$interface" cursor-size 24
 [[ $(gsettings get "$interface" cursor-theme) == "'$name'" ]] || die 'Cursor selection was not applied.'
-wallpaper
-uri=$(python3 -c 'import pathlib,sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$WALL")
-set_key org.gnome.desktop.background picture-uri "$uri"
-set_key org.gnome.desktop.background picture-uri-dark "$uri"
-set_key org.gnome.desktop.background picture-options zoom
-# Some GNOME versions expose this key but Shell may still use the desktop background.
-if gsettings list-keys org.gnome.desktop.screensaver | grep -Fxq picture-uri; then set_key org.gnome.desktop.screensaver picture-uri "$uri"; fi
+source "$ROOT/scripts/wallpaper.sh"
 install_extension 9495 || warn 'Dhruva unavailable for this version. Ubuntu Dock retained.'
-python3 "$ROOT/scripts/keybindings.py"
 rm -rf "$work"

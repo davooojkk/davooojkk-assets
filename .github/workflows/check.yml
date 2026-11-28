@@ -6,8 +6,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash -n install.sh && bash -n restore.sh && for f in scripts/*.sh; do bash -n "$f"; done
-      - run: python3 -m py_compile scripts/keybindings.py scripts/keyboard.py
+      - run: python3 -m py_compile scripts/*.py
       - run: python3 -m json.tool config/fastfetch.jsonc >/dev/null
-      - run: bash install.sh --dry-run && bash install.sh --dry-run --keyboard && bash install.sh --dry-run --dualboot --grub-theme
+      - run: bash install.sh --dry-run && bash install.sh --dry-run --keyboard && bash install.sh --dry-run --wallpaper --lockscreen && bash install.sh --dry-run --dualboot --grub-theme
       - run: sudo apt-get update && sudo apt-get install -y python3-pil fonts-dejavu-core
       - run: /usr/bin/python3 tests/check-preview.py

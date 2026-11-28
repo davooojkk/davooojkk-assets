@@ -1,0 +1,13 @@
+enable-blur|true
+blur-radius|0
+enable-brightness|true
+blur-brightness|0.9
+clock-font-size|96
+clock-font-family|JetBrainsMono Nerd Font
+clock-color|#F4E4EF
+date-color|#FF80BF
+date-font-size|24
+custom-text-enabled|true
+custom-text|DAVOOOJKK ASSETS
+custom-text-color|#FF007F
+custom-text-font-size|16

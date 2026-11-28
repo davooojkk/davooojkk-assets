@@ -25,6 +25,7 @@ configure_blur(){
   [[ -n $suffix && $suffix != \#* ]] || continue
   spec=org.gnome.shell.extensions.blur-my-shell
   [[ $suffix == base ]] || spec+=.$suffix
+  if [[ $suffix == lockscreen && $k == blur ]] && gnome-extensions list --enabled | grep -Fxq lockscreen-studio@pedro.projects; then v=false; fi
   ext_set "$dir" "$spec" "$k" "$v" || true
  done < "$ROOT/config/blur-settings.txt"
 }
@@ -34,16 +35,25 @@ configure_clipboard(){
  ext_set "$dir" "$spec" cache-only-favorites true || return 1
  ext_set "$dir" "$spec" cache-images false || return 1
  apply_settings "$dir" "$spec" "$ROOT/config/clipboard-settings.txt"
+ ext_set "$dir" "$spec" enable-keybindings true || return 1
  ext_set "$dir" "$spec" toggle-menu "['<Super>v']" || return 1
  # Preserve the other notification shortcut(s), only release Super+V.
  /usr/bin/python3 - <<'PY'
 from gi.repository import Gio
 s=Gio.Settings.new('org.gnome.shell.keybindings')
-if 'toggle-message-tray' in s.list_keys():
+if 'toggle-message-tray' not in s.list_keys():
+    raise SystemExit('Notification shortcut schema unavailable')
+else:
     old=s.get_strv('toggle-message-tray')
-    s.set_strv('toggle-message-tray',[v for v in old if v.lower() not in ('<super>v','<mod4>v')])
+    new=[v for v in old if v.lower() not in ('<super>v','<mod4>v')]
+    if not new: new=['<Super>m']
+    if not s.set_strv('toggle-message-tray',new): raise SystemExit('Could not release Super+V')
 Gio.Settings.sync()
+if any(v.lower() in ('<super>v','<mod4>v') for v in s.get_strv('toggle-message-tray')):
+    raise SystemExit('Super+V still assigned to notifications')
 PY
+ [[ $? == 0 ]] || return 1
+ [[ $(gsettings --schemadir "$dir" get "$spec" toggle-menu) == "['<Super>v']" ]] || return 1
 }
 configure_tiling(){
  local dir=$1 spec=org.gnome.shell.extensions.tilingshell

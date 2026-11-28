@@ -6,5 +6,4 @@ unzip -oq "$work/font.zip" -d "$HOME/.local/share/fonts/JetBrainsMono"
 fc-cache -f
 cp "$ROOT/config/kitty.conf" "$HOME/.config/kitty/kitty.conf"
 cp "$ROOT/config/fastfetch.jsonc" "$HOME/.config/fastfetch/config.jsonc"
-python3 "$ROOT/scripts/keybindings.py"
 rm -rf "$work"

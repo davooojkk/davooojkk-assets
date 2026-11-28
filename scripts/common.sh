@@ -4,15 +4,14 @@ confirm(){ local a; read -r -p "$* [y/N] " a; [[ $a == y || $a == Y || $a == s |
 set_key(){ local schema=$1 key=$2 value=$3; if gsettings list-keys "$schema" 2>/dev/null | grep -Fxq "$key"; then gsettings set "$schema" "$key" "$value" || warn "Cannot set $schema $key"; else warn "Unavailable: $schema $key"; fi; }
 clone_project(){ local url=$1 dir=$2; git clone --depth=1 "$url" "$dir"; printf '%s %s\n' "$url" "$(git -C "$dir" rev-parse HEAD)" >> "$BACKUP/upstream-versions.txt"; }
 wallpaper(){
- local dir="$HOME/.local/share/backgrounds/davooojkk-assets" tmp
+ local dir="$HOME/.local/share/backgrounds/davooojkk-assets" src tmp
  mkdir -p "$dir"; WALL="$dir/blackpink.png"
- if [[ -f "$ROOT/assets/blackpink.png" ]]; then cp "$ROOT/assets/blackpink.png" "$WALL";
- elif [[ ! -s $WALL ]]; then tmp=$(mktemp); curl -fL --retry 2 'https://raw.githubusercontent.com/davooojkk/davooojkk-ubuntu/f809bde673a1a4ac40da4eb074ceb1edf33c8a61/assets/grub-wall-pink.png' -o "$tmp"; mv "$tmp" "$WALL"; fi
- python3 - "$WALL" <<'PY'
-import sys
-with open(sys.argv[1],'rb') as f:
-    assert f.read(8)==b'\x89PNG\r\n\x1a\n', 'Not a PNG'
-PY
+ if [[ -f "$ROOT/assets/wallpaper.jpg" ]]; then src="$ROOT/assets/wallpaper.jpg"
+ elif [[ -f "$ROOT/assets/blackpink.png" ]]; then src="$ROOT/assets/blackpink.png"
+ else die 'Missing assets/wallpaper.jpg (or blackpink.png). Add a licensed wallpaper before installation.'; fi
+ tmp=$(mktemp "$dir/.wallpaper-XXXXXXXX")
+ if ! /usr/bin/python3 "$ROOT/scripts/convert-wallpaper.py" "$src" "$tmp"; then rm -f "$tmp"; die 'Invalid wallpaper'; fi
+ mv -f "$tmp" "$WALL"
 }
 install_extension(){
  local pk=$1 expected=${2:-} temp uuid path

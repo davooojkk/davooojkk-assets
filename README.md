@@ -1,6 +1,6 @@
 # davooojkk assets
 
-**BlackPink edition · v2.0.0-preview.5**
+**BlackPink edition · v2.0.0-preview.7**
 
 Postinstalación modular de Ubuntu Desktop + GNOME. No es una distribución, ISO ni instalador de particiones. No cambia el nombre del sistema operativo.
 
@@ -17,7 +17,9 @@ bash install.sh --dry-run
 bash install.sh
 ```
 
-Por defecto: desktop + terminal + browser + store + keyboard + blur + clipboard + tiling + btop. El historial del portapapeles es parte del perfil base; para omitirlo elige explícitamente los demás módulos. Plymouth es opcional y requiere confirmación. El instalador puede pedir contraseña sudo, descargar dependencias y ejecutar instaladores externos. Revisar código y procedencia antes de usar. Para seleccionar módulos:
+Antes de instalar, incorporar el wallpaper en `assets/wallpaper.jpg` (ver assets/README.md).
+
+Por defecto: shortcuts + keyboard + desktop + terminal + browser + store + blur + clipboard + tiling + btop + lockscreen. Los atajos se aplican antes de descargar temas, y también al seleccionar desktop o terminal. El historial del portapapeles es parte del perfil base; para omitirlo elige explícitamente los demás módulos. Plymouth es opcional y requiere confirmación. El instalador puede pedir contraseña sudo, descargar dependencias y ejecutar instaladores externos. Revisar código y procedencia antes de usar. Para seleccionar módulos:
 
 ```bash
 bash install.sh --desktop --terminal --browser --store --keyboard --gestures --blur --clipboard --tiling --btop
@@ -28,12 +30,17 @@ bash install.sh --finish
 bash install.sh --doctor
 ```
 
-`--finish` configura y activa Dhruva, Blur My Shell, Clipboard Indicator y Tiling Shell. No deshabilita Ubuntu Dock hasta confirmación visual. Los gestos avanzados se configuran desde las preferencias de la extensión; dependen del hardware y versión. No reinicia ni cierra sesión automáticamente.
+`--finish` configura y activa Dhruva, Blur My Shell, Clipboard Indicator y Tiling Shell y Lockscreen Studio. No deshabilita Ubuntu Dock hasta confirmación visual. Los gestos avanzados se configuran desde las preferencias de la extensión; dependen del hardware y versión. No reinicia ni cierra sesión automáticamente.
+
+Para reparar únicamente los atajos: `bash install.sh --shortcuts --keyboard`. Para comprobar sin modificar: `/usr/bin/python3 scripts/keybindings.py --check`. Win+V requiere Clipboard Indicator activo (`--clipboard` y `--finish`).
 
 ## Features
 
 | Módulo | Qué hace |
 |---|---|
+| shortcuts | Atajos estilo Windows, detección de conflictos y verificación de valores GNOME |
+| wallpaper | Aplica la imagen local a GNOME, convierte JPEG a PNG para GRUB |
+| lockscreen | Lockscreen Studio: reloj, color, marca y control de blur; requiere --finish |
 | desktop | Orchis Pink Dark GTK3/4 + libadwaita, WhiteSur Pink, acento rosa si existe, cursor Material Bibata Pink Rose, wallpaper, botones a izquierda, atajos y Dhruva |
 | terminal | Kitty, JetBrainsMono Nerd Font, Fastfetch con marca davooojkk assets, monitor de sistema, atajos |
 | browser | Brave Origin estable (`brave-origin`) mediante APT oficial, predeterminado; gratis en Linux (puede requerir activación inicial). No elimina Brave estándar existente. |
@@ -95,12 +102,12 @@ Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--du
 
 - Nautilus: GTK4/libadwaita requiere aplicar Orchis con `-l`; puede afectar otras aplicaciones GTK4 y actualizaciones. Se respalda `~/.config/gtk-4.0`. Las aplicaciones sandbox pueden no respetar todos los temas.
 - Cursor: busca el directorio XCursor Pink Rose con `left_ptr` real. Si no existe, se detiene; no declara éxito falso. Si el nombre cambia, ajustar detector. Algunas apps pueden necesitar relogin o configuración específica.
-- Lockscreen: comparte wallpaper de GNOME cuando la versión lo admite; no cambia GDM ni promete eliminar el blur. Lockscreen Studio o Live Lock Screen son candidatos opcionales para una fase posterior, requieren pruebas.
+- Lockscreen: comparte wallpaper de GNOME cuando la versión lo admite; no cambia GDM ni promete eliminar el blur. Lockscreen Studio se instala con --lockscreen y se activa con --finish; requiere comprobar el bloqueo y desbloqueo reales.
 - WhiteSur es iconografía inspirada en macOS; la variante Pink cambia también otros iconos, no se afirma que sean iconos oficiales Apple.
 - No fuerza compatibilidad de extensiones, no elimina servicios esenciales, no borra perfiles de navegador, no hace `autoremove` automático.
 - Los instaladores de temas externos siguen su propia licencia. Se registra el commit clonado; todavía no se han fijado versiones de todos los repositorios. Antes de una release estable, fijar commits y hashes y revisar código.
 - `--dry-run` solo muestra los módulos; no simula los comandos internos ni prueba el sistema.
-- La imagen original no está incluida en este ZIP: se descarga desde un commit fijo del repo anterior, o se usa `assets/blackpink.png` si existe. Preservar ese commit o incorporar el recurso propio al publicar.
+- Colocar `assets/wallpaper.jpg` con licencia de redistribución antes de publicar. Se prioriza sobre `assets/blackpink.png` (compatibilidad). No hay descarga de respaldo. Plymouth mantiene fondo negro y spinner rosa nativo; no usa la fotografía a pantalla completa.
 
 ## Recuperación
 

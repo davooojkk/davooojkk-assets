@@ -23,6 +23,15 @@ if [[ -f "$STATE/pending-extensions" ]]; then
      else warn 'Tiling Shell not confirmed active; previous tiler retained.'; fi
     fi
     ;;
+   lockscreen-studio@pedro.projects)
+    dir=$(ext_schema_dir "$uuid") || { warn 'Lockscreen Studio schemas unavailable.'; continue; }
+    apply_settings "$dir" org.gnome.shell.extensions.lockscreen-studio "$ROOT/config/lockscreen-settings.txt"
+    gnome-extensions enable "$uuid" || { warn 'Cannot enable Lockscreen Studio; log out/in first.'; continue; }
+    if gnome-extensions list --enabled | grep -Fxq "$uuid"; then
+     blurdir=$(ext_schema_dir blur-my-shell@aunetx) && ext_set "$blurdir" org.gnome.shell.extensions.blur-my-shell.lockscreen blur false || true
+    fi
+    gnome-extensions info "$uuid" || true
+    ;;
    dhruva@narkagni)
     dir=$(ext_schema_dir "$uuid") || { warn 'Dhruva schemas unavailable.'; continue; }
     apply_settings "$dir" org.gnome.shell.extensions.dhruva "$ROOT/config/dhruva-settings.txt"

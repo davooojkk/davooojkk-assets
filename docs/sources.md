@@ -13,10 +13,13 @@ No se incluyen binarios ni código de terceros en este ZIP. Los instaladores des
 - [Brave Origin Linux (estable)](https://brave.com/origin/linux/)
 - [GRUB themes](https://github.com/vinceliuice/grub2-themes)
 - [GRUB manual](https://www.gnu.org/software/grub/manual/grub/grub.html)
-- [Original wallpaper](https://github.com/davooojkk/davooojkk-ubuntu/blob/f809bde673a1a4ac40da4eb074ceb1edf33c8a61/assets/grub-wall-pink.png): recurso generado para el proyecto anterior, reutilizado desde commit fijo. No se afirma una licencia de redistribución no especificada.
+- [Original wallpaper](https://github.com/davooojkk/davooojkk-ubuntu/blob/f809bde673a1a4ac40da4eb074ceb1edf33c8a61/assets/grub-wall-pink.png): recurso generado para el proyecto anterior, referencia histórica, ya no se descarga automáticamente. No se afirma una licencia de redistribución no especificada.
 
 - [Blur My Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/) · [schema](https://github.com/aunetx/blur-my-shell/blob/master/schemas/org.gnome.shell.extensions.blur-my-shell.gschema.xml)
 - [Clipboard Indicator](https://extensions.gnome.org/extension/779/clipboard-indicator/) · [schema](https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator/blob/master/schemas/org.gnome.shell.extensions.clipboard-indicator.gschema.xml)
 - [Tiling Shell](https://extensions.gnome.org/extension/7065/tiling-shell/) · [schema](https://github.com/domferr/tilingshell/blob/main/resources/schemas/org.gnome.shell.extensions.tilingshell.gschema.xml)
 - [Btop](https://github.com/aristocratos/btop)
 - [Plymouth](https://www.freedesktop.org/wiki/Software/Plymouth/) · spinner del paquete Ubuntu, derivado localmente sin redistribuir sus frames originales.
+
+- Lockscreen Studio: https://extensions.gnome.org/extension/10062/lockscreen-studio/ y https://github.com/phenrique-coder/lockscreen-studio
+- Wallpaper: completar assets/wallpaper-credit.md antes de publicar.

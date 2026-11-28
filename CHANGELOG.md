@@ -1,4 +1,14 @@
+## v2.0.0-preview.7
+- Wallpaper local JPEG/PNG, conversión validada y módulo independiente.
+- Lockscreen Studio compatible desde GNOME Extensions; configuración BlackPink, respaldo y coordinación con Blur My Shell.
+- Clipboard: activar y comprobar Win+V incluso en una instalación existente.
+- Incluye fixes de preview.6. Plymouth conserva spinner nativo personalizado.
+
 # Changelog
+
+## 2.0.0-preview.6
+
+- Independiza `--shortcuts` y ejecuta atajos y teclado antes de temas; detecta colisiones en esquemas GNOME y atajos personalizados, conserva combinaciones no conflictivas y verifica los valores escritos. Diagnóstico de solo lectura. Pendiente prueba en sesión GNOME real.
 
 ## 2.0.0-preview.5
 

@@ -1,6 +1,6 @@
 # Atajos y gestos
 
-Super = tecla Windows. Los atajos se instalan desde `scripts/keybindings.py` sin reemplazar todos los atajos personalizados existentes. Revisar los conflictos que se imprimen en la terminal. Algunas claves varían por versión.
+Super = tecla Windows. Los atajos se instalan con `bash install.sh --shortcuts` (incluido en desktop y terminal) antes de los temas. Las combinaciones en conflicto se desactivan conservando las demás; el instalador respalda dconf primero. Se verifican los valores de GNOME, no las pulsaciones físicas. Revisar conflictos y claves ausentes en el log. Para comprobar sin modificar: `/usr/bin/python3 scripts/keybindings.py --check`.
 
 | Atajo | Acción |
 |---|---|

@@ -9,7 +9,7 @@ read -r -p 'Restore GNOME snapshots and config files? Subsequent edits in those 
 for p in /org/gnome/desktop/interface/ /org/gnome/desktop/input-sources/ /org/gnome/desktop/background/ /org/gnome/desktop/screensaver/ /org/gnome/desktop/peripherals/touchpad/ /org/gnome/desktop/wm/preferences/ /org/gnome/desktop/wm/keybindings/ /org/gnome/settings-daemon/plugins/media-keys/ /org/gnome/mutter/keybindings/ /org/gnome/shell/; do
  name=${p//\//_}; if [[ -f "$b/$name.dconf" ]]; then dconf reset -f "$p"; dconf load "$p" < "$b/$name.dconf"; fi
 done
-for p in .config/gtk-4.0 .config/kitty .config/fastfetch .config/btop .icons/default .local/share/gnome-shell/extensions/dhruva@narkagni .local/share/gnome-shell/extensions/blur-my-shell@aunetx .local/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com .local/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com; do
+for p in .local/share/backgrounds/davooojkk-assets .local/share/gnome-shell/extensions/lockscreen-studio@pedro.projects .config/gtk-4.0 .config/kitty .config/fastfetch .config/btop .icons/default .local/share/gnome-shell/extensions/dhruva@narkagni .local/share/gnome-shell/extensions/blur-my-shell@aunetx .local/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com .local/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com; do
  if [[ -e "$b/files/$p" || -L "$b/files/$p" ]]; then
   rm -rf -- "$HOME/$p"; mkdir -p "$HOME/$(dirname "$p")"; cp -a "$b/files/$p" "$HOME/$p"
  elif grep -Fxq "$p" "$b/absent-files" 2>/dev/null; then rm -rf -- "$HOME/$p"; fi
