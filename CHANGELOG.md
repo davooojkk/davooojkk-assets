@@ -1,13 +1,17 @@
-# Historial de cambios
+# Changelog
 
-## 2026-11-27 · Dhruva Dock
+## 2.0.0-preview.4
 
-- Guía de instalación y recuperación de Dhruva en GNOME.
-- Carpetas de aplicaciones y propuesta visual Black & Pink.
-- Script opcional con respaldo de Ubuntu Dock y favoritos.
-- Se conserva la configuración de GRUB, WhiteSur y Kitty.
+Añade módulo `keyboard` al perfil predeterminado: XKB Español LATAM y Portugués Brasil, Super+Espacio y Super+Shift+Espacio, selección global y conservación de otras fuentes. Incorpora verificación, respaldo/restauración, diagnóstico y pruebas de combinación idempotente. No modifica locales del sistema.
 
-## Versión inicial
+## 2.0.0-preview.3
 
-- Guías de dual boot UEFI, GRUB permanente, tema WhiteSur y recuperación.
-- Wallpaper Liquid Chrome y configuraciones de Kitty y Fastfetch.
+Añade Blur My Shell, Clipboard Indicator (Super+V, caché solo favoritos), Tiling Shell, Btop con tema BlackPink y Plymouth opcional derivado del spinner nativo. Configuración version-aware, respaldos de extensiones y Btop, recuperación específica de Plymouth, diagnóstico y pruebas estáticas actualizadas. Conserva Brave Origin y módulos anteriores. No validado aún en GNOME real ni durante el arranque.
+
+## 2.0.0-preview.2
+
+Replace standard Brave with stable Brave Origin via official APT; resolve its desktop launcher from the package, update diagnostics, debloat guard and documentation. Existing browser profiles are preserved.
+
+## 2.0.0-preview
+
+Rebuilt as davooojkk assets. Modular installer, explicit optional destructive actions, GTK4/libadwaita, cursor validation, dock, keyboard shortcuts, gesture support, theme store, browser, terminal, diagnostics and partial rollback. Pending end-to-end tests.

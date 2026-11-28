@@ -1,0 +1,21 @@
+# key | GVariant value
+enable-tiling-system|true
+enable-snap-assist|true
+show-indicator|true
+inner-gaps|8
+outer-gaps|8
+enable-span-multiple-tiles|true
+active-screen-edges|true
+top-edge-maximize|true
+enable-tiling-system-windows-suggestions|true
+enable-snap-assistant-windows-suggestions|true
+enable-screen-edges-windows-suggestions|true
+resize-complementing-windows|true
+enable-window-border|true
+window-use-custom-border-color|true
+window-border-color|'#FF007F'
+window-border-width|2
+enable-smart-window-border-radius|true
+enable-move-keybindings|false
+override-alt-tab|false
+enable-autotiling|false
