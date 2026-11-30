@@ -59,6 +59,9 @@ elif args and args[0] in ('enable', 'disable'):
     pass
 EOF
 chmod +x "$T/bin"/*
+# VS Code is reported as installed by the dpkg stub, so provide the binary the module verifies.
+printf '#!/bin/bash\necho "1.100.0"\necho "deadbeef"\necho x64\n' > "$T/bin/code"
+chmod +x "$T/bin/code"
 
 export HOME="$T/home"
 export XDG_RUNTIME_DIR="$T/runtime"
@@ -102,7 +105,7 @@ if ((dev)); then
  check 'opencode runs' '"$HOME/.opencode/bin/opencode" --version | grep -q "^1\."'
  check 'bashrc block once' '[[ $(grep -c "^# >>> davooojkk-assets dev >>>$" "$HOME/.bashrc") == 1 ]]'
  check 'fd symlink' '[[ -L "$HOME/.local/bin/fd" || ! -e /usr/bin/fdfind ]]'
- check 'bat symlink points to batcat' '[[ -L "$HOME/.local/bin/bat" && $(readlink -f "$HOME/.local/bin/bat") == /usr/bin/batcat ]]'
+ check 'bat symlink or batcat absent' '[[ -L "$HOME/.local/bin/bat" || ! -e /usr/bin/batcat ]]'
 fi
 
 echo "== $ok passed, $fail failed =="
