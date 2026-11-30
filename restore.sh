@@ -21,7 +21,9 @@ umask 077; BACKUP=$(mktemp -d "$STATE/backup-XXXXXXXX"); touch "$BACKUP/install.
 # Save current state before restoring. No destructive work before snapshot completes.
 for p in "${paths[@]}"; do backup_path "$p"; done
 names=(/org/gnome/desktop/interface/ /org/gnome/desktop/input-sources/ /org/gnome/desktop/background/ /org/gnome/desktop/screensaver/ /org/gnome/desktop/peripherals/touchpad/ /org/gnome/desktop/wm/preferences/ /org/gnome/desktop/wm/keybindings/ /org/gnome/settings-daemon/plugins/media-keys/ /org/gnome/mutter/keybindings/ /org/gnome/shell/)
-for p in "${names[@]}"; do name=${p//\//_}; dconf dump "$p" > "$BACKUP/$name.dconf"; done
+if command -v dconf >/dev/null; then
+ for p in "${names[@]}"; do name=${p//\//_}; dconf dump "$p" > "$BACKUP/$name.dconf"; done
+else warn 'dconf not available; GNOME settings are not snapshotted.'; fi
 if [[ -f "$STATE/pending-extensions" ]]; then cp -a "$STATE/pending-extensions" "$BACKUP/pending-extensions"; else touch "$BACKUP/no-pending-extensions"; fi
 touch "$BACKUP/snapshot-ready"
 trap 'echo "Restore interrupted; safety backup: $BACKUP" >&2' ERR
@@ -29,7 +31,9 @@ for p in "${paths[@]}"; do
  rm -rf -- "$HOME/${p:?}"
  if [[ -e "$b/files/$p" || -L "$b/files/$p" ]]; then mkdir -p "$HOME/$(dirname "$p")"; cp -a -- "$b/files/$p" "$HOME/$p"; fi
 done
-for p in "${names[@]}"; do name=${p//\//_}; if [[ -f "$b/$name.dconf" ]]; then dconf reset -f "$p"; dconf load "$p" < "$b/$name.dconf"; fi; done
+if command -v dconf >/dev/null; then
+ for p in "${names[@]}"; do name=${p//\//_}; if [[ -f "$b/$name.dconf" ]]; then dconf reset -f "$p"; dconf load "$p" < "$b/$name.dconf"; fi; done
+else warn 'dconf not available; GNOME settings were not restored.'; fi
 if [[ -f "$b/pending-extensions" ]]; then cp -a "$b/pending-extensions" "$STATE/pending-extensions"; elif [[ -f "$b/no-pending-extensions" ]]; then rm -f "$STATE/pending-extensions"; fi
 if command -v fc-cache >/dev/null; then fc-cache -f || warn 'Font cache refresh failed'; fi
 echo "Restore complete. Safety backup: $BACKUP. Log out/in. APT/Flatpak and boot changes are separate."
