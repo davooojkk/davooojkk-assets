@@ -17,6 +17,8 @@ class Hardening(unittest.TestCase):
   self.assertEqual(self.run_plan('--doctor'),['doctor'])
   self.assertEqual(self.run_plan('--native-gtk4'),['shortcuts','keyboard','desktop','terminal','btop'])
   self.assertEqual(self.run_plan('--dev'),['shortcuts','keyboard','desktop','terminal','btop','dev'])
+  self.assertEqual(self.run_plan('--auto-menu'),['shortcuts','keyboard','desktop','terminal','btop'])
+  self.assertEqual(self.run_plan('--dev'),['shortcuts','keyboard','desktop','terminal','btop','dev'])
   self.assertEqual(self.run_plan('--dev','--blur'),['shortcuts','keyboard','desktop','terminal','blur','btop','dev'])
  def test_dev_module_packages(self):
   import re

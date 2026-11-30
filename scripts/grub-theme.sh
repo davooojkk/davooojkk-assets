@@ -24,17 +24,15 @@ menu_apply=0
 menu=/etc/default/grub.d/99-z-davooojkk-dualboot.cfg
 if sudo test -f "$menu" && sudo cmp -s "$ROOT/config/99-z-davooojkk-dualboot.cfg" "$menu"; then
  echo 'GRUB menu already enabled; other systems are listed on boot.'
+elif [[ ${OTHER_OS:-} == 1 ]]; then
+ if [[ ${AUTO_MENU:-0} == 1 ]] || confirm 'Another operating system detected. Enable the permanent GRUB menu?'; then
+  menu_apply=1
+ else warn 'Other system detected; the GRUB menu is left untouched.'
+ fi
+elif [[ ${OTHER_OS:-} == 0 ]]; then
+ echo 'Only this Ubuntu detected; the GRUB menu is left untouched.'
 else
- rc=0; entries=$(probe_other_os) || rc=$?
- case $rc in
-  0)
-   echo 'Other operating systems detected:'
-   printf '%s\n' "$entries"
-   if confirm 'Enable the permanent GRUB menu to choose between systems?'; then menu_apply=1
-   else warn 'Other system detected; the GRUB menu is left untouched.'; fi;;
-  1) echo 'Only this Ubuntu detected; the GRUB menu is left untouched.';;
-  *) warn 'Could not detect other systems; the GRUB menu is left untouched. Use --dualboot for a deeper scan.';;
- esac
+ warn 'OS detection unavailable; the GRUB menu is left untouched. Use --dualboot for a deeper scan.'
 fi
 if ((menu_apply)); then
  mb=$(sudo mktemp -d /var/backups/davooojkk-grub-XXXXXXXX)

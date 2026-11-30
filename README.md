@@ -110,7 +110,7 @@ bash install.sh --grub-theme
 # Revisar resultados antes de reiniciar.
 ```
 
-Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--dualboot`: el tema detecta otros sistemas con `os-prober` y, si hay uno, propone activar el menú permanente con confirmación; con solo Ubuntu deja el menú como está. La detección automática no sustituye el escaneo profundo de `--dualboot` (`efibootmgr`, `lsblk`, verificación de entrada de Windows en el menú).
+Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--dualboot`: el tema detecta otros sistemas con `os-prober` y, si hay uno, propone activar el menú permanente con confirmación; con solo Ubuntu deja el menú como está. La detección se hace **una sola vez al inicio de la instalación** y la reutilizan `--dualboot` y `--grub-theme`; si `--dualboot` se ejecuta con otro sistema ya detectado, salta el escaneo y pasa directo a configurar (sigue pidiendo confirmación y comprobando que sea Windows). Con `--auto-menu`, si hay otro sistema el menú permanente se activa sin preguntar (sigue con respaldo y rollback). La detección automática no sustituye el escaneo profundo de `--dualboot` (`efibootmgr`, `lsblk`, verificación de entrada de Windows en el menú).
 
 ## Personalización y límites
 

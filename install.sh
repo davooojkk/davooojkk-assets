@@ -14,15 +14,17 @@ Modules: shortcuts keyboard wallpaper desktop terminal browser store gestures bl
 --native-gtk4: leave existing GTK4 configuration unchanged.
 --low-effects: disable GNOME animations (optional, reversible).
 --cleanup: simulate autoremove and optionally clean APT downloads; no automatic package removal.
+--auto-menu: when another OS is detected, enable the permanent GRUB menu without asking.
 TXT
 }
-mods=(); dry=0; profile=; GTK4=1; gtk_choice=
+mods=(); dry=0; profile=; GTK4=1; gtk_choice=; AUTO_MENU=0
 order=(shortcuts keyboard wallpaper desktop terminal browser store gestures blur clipboard tiling btop dev lockscreen debloat dualboot grub-theme plymouth finish low-effects cleanup doctor)
 for arg in "$@"; do
  case "$arg" in
  --help|-h) usage; exit 0;; --dry-run) dry=1;;
  --minimal|--full|--dev) [[ -z $profile || $profile == "${arg#--}" ]] || die 'Choose one profile'; profile=${arg#--};;
  --gtk4|--native-gtk4) [[ -z $gtk_choice || $gtk_choice == "$arg" ]] || die 'Choose one GTK4 option'; gtk_choice=$arg; if [[ $arg == --gtk4 ]]; then GTK4=1; else GTK4=0; fi;;
+ --auto-menu) AUTO_MENU=1;;
  *) valid=0; for m in "${order[@]}"; do [[ $arg != "--$m" ]] || valid=1; done; ((valid)) || { usage; exit 2; }; mods+=("${arg#--}");;
  esac
 done
@@ -60,7 +62,9 @@ finish(){
  # An explicit exit (die) does not raise ERR, so the rollback lives on EXIT.
  # Subshells inherit the EXIT trap: never roll back from a $(...) failure.
  if [[ $BASHPID == "$MAIN_PID" && $code != 0 && -n ${BACKUP:-} && -f "$BACKUP/snapshot-ready" && ! -f "$BACKUP/completed" ]]; then
-  echo "Installation stopped at line ${FAILED_LINE:-?}. Rolling back managed files and GNOME settings..." >&2
+  local msg='Installation stopped'
+  if [[ ${FAILED_LINE:-0} != 0 ]]; then msg+=" at line $FAILED_LINE"; fi
+  echo "$msg. Rolling back managed files and GNOME settings..." >&2
   exec 9>&- || true
   if bash "$ROOT/restore.sh" "$BACKUP" --yes; then
    echo 'Automatic rollback complete; packages installed by this run are kept.' >&2
@@ -84,6 +88,7 @@ if selected shortcuts || selected keyboard || selected clipboard || selected fin
 if selected shortcuts; then required+=(kitty gnome-system-monitor); fi
 if selected desktop || selected grub-theme; then required+=(git); fi
 if selected grub-theme; then required+=(os-prober); fi
+if selected dualboot; then required+=(os-prober efibootmgr); fi
 if selected desktop; then required+=(libgtk-3-bin); fi
 if selected dev; then required+=(curl ca-certificates git); fi
 if selected desktop || selected wallpaper || selected lockscreen || selected grub-theme || selected plymouth; then required+=(python3 python3-pil); fi
@@ -99,6 +104,17 @@ if ! sudo -n true 2>/dev/null; then warn 'sudo will ask for your password during
 missing=(); for pkg in "${required[@]}"; do if ! package_installed "$pkg"; then missing+=("$pkg"); fi; done
 if ((${#missing[@]})) || selected desktop || selected terminal || selected browser || selected store || selected btop || selected dev || selected dualboot || selected plymouth; then sudo apt-get update || warn 'apt-get update failed; continuing with cached package indexes.'; fi
 if ((${#missing[@]})); then sudo apt-get install -y --no-install-recommends "${missing[@]}"; fi
+# Single OS detection per run: dualboot and grub-theme reuse this result instead of rescanning.
+OTHER_OS=''
+if selected dualboot || selected grub-theme; then
+ rc=0; probe_out=$(probe_other_os) || rc=$?
+ case $rc in
+  0) OTHER_OS=1; echo 'Other operating systems detected:'; printf '%s\n' "$probe_out";;
+  1) OTHER_OS=0; echo 'Only this Ubuntu detected (os-prober).';;
+  *) OTHER_OS=''; warn 'OS detection unavailable; the GRUB modules will scan again.';;
+ esac
+fi
+export OTHER_OS AUTO_MENU
 for p in /org/gnome/desktop/interface/ /org/gnome/desktop/input-sources/ /org/gnome/desktop/background/ /org/gnome/desktop/screensaver/ /org/gnome/desktop/peripherals/touchpad/ /org/gnome/desktop/wm/preferences/ /org/gnome/desktop/wm/keybindings/ /org/gnome/settings-daemon/plugins/media-keys/ /org/gnome/mutter/keybindings/ /org/gnome/shell/; do
  name=${p//\//_}; dconf dump "$p" > "$BACKUP/$name.dconf"
 done
