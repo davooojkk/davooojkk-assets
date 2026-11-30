@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *.log
 .env
+# Accidental embedded clone removed in preview.9; never track it again.
+/davooojkk-assets/

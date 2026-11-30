@@ -20,7 +20,7 @@ else
  dst=/usr/share/plymouth/themes/davooojkk-blackpink
  theme="$dst/davooojkk-blackpink.plymouth"
  [[ -f $src/spinner.plymouth ]] || die 'System spinner theme missing.'
- tmp=$(mktemp -d); cp -rL "$src/." "$tmp/"
+ tmp=$(mktemp -d "$WORK_ROOT/plymouth.XXXXXXXX"); cp -rL "$src/." "$tmp/"
  /usr/bin/python3 "$ROOT/scripts/plymouth-assets.py" "$tmp"
  pb=$(sudo mktemp -d /var/backups/davooojkk-plymouth.XXXXXXXX)
  printf '%s\n%s\n' "$old" "$mode" | sudo tee "$pb/alternative.txt" >/dev/null

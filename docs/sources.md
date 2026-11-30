@@ -22,4 +22,4 @@ No se incluyen binarios ni código de terceros en este ZIP. Los instaladores des
 - [Plymouth](https://www.freedesktop.org/wiki/Software/Plymouth/) · spinner del paquete Ubuntu, derivado localmente sin redistribuir sus frames originales.
 
 - Lockscreen Studio: https://extensions.gnome.org/extension/10062/lockscreen-studio/ y https://github.com/phenrique-coder/lockscreen-studio
-- Wallpaper: completar assets/wallpaper-credit.md antes de publicar.
+- Wallpaper: `assets/wallpaper-credit.md` registra el origen Unsplash; faltan autor y URL originales. No publicar como estable hasta verificar la licencia.

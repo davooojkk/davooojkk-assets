@@ -1,6 +1,6 @@
 # davooojkk assets
 
-**BlackPink edition · v2.0.0-preview.7**
+**BlackPink edition · v2.0.0-preview.9**
 
 Postinstalación modular de Ubuntu Desktop + GNOME. No es una distribución, ISO ni instalador de particiones. No cambia el nombre del sistema operativo.
 
@@ -17,9 +17,9 @@ bash install.sh --dry-run
 bash install.sh
 ```
 
-Antes de instalar, incorporar el wallpaper en `assets/wallpaper.jpg` (ver assets/README.md).
+Se utiliza el wallpaper local incluido. Verificar licencia antes de redistribuir (ver assets/README.md).
 
-Por defecto: shortcuts + keyboard + desktop + terminal + browser + store + blur + clipboard + tiling + btop + lockscreen. Los atajos se aplican antes de descargar temas, y también al seleccionar desktop o terminal. El historial del portapapeles es parte del perfil base; para omitirlo elige explícitamente los demás módulos. Plymouth es opcional y requiere confirmación. El instalador puede pedir contraseña sudo, descargar dependencias y ejecutar instaladores externos. Revisar código y procedencia antes de usar. Para seleccionar módulos:
+Por defecto (`--minimal`): shortcuts + keyboard + desktop + terminal + btop. Conserva BlackPink y Dhruva compatible. `--dev` añade el perfil de desarrollo (Node, npm, VS Code, OpenCode y CLI). `--full` recupera el perfil anterior con navegador, tienda y extensiones. `--native-gtk4` conserva GTK4 existente; `--low-effects` desactiva animaciones GNOME. El historial del portapapeles es opcional. `--cleanup` simula autoremove y ofrece limpieza con confirmación. No se eliminan kernels, Snap ni cachés personales. Ver [endurecimiento y medición](docs/hardening.md). Para seleccionar módulos:
 
 ```bash
 bash install.sh --desktop --terminal --browser --store --keyboard --gestures --blur --clipboard --tiling --btop
@@ -32,7 +32,7 @@ bash install.sh --doctor
 
 `--finish` configura y activa Dhruva, Blur My Shell, Clipboard Indicator y Tiling Shell y Lockscreen Studio. No deshabilita Ubuntu Dock hasta confirmación visual. Los gestos avanzados se configuran desde las preferencias de la extensión; dependen del hardware y versión. No reinicia ni cierra sesión automáticamente.
 
-Para reparar únicamente los atajos: `bash install.sh --shortcuts --keyboard`. Para comprobar sin modificar: `/usr/bin/python3 scripts/keybindings.py --check`. Win+V requiere Clipboard Indicator activo (`--clipboard` y `--finish`).
+Para reparar únicamente los atajos: `bash install.sh --shortcuts --keyboard`. Para comprobar sin modificar: `/usr/bin/python3 scripts/keybindings.py --check`. Win+V requiere Clipboard Indicator activo (`--clipboard`, relogin y `--finish`).
 
 ## Features
 
@@ -51,11 +51,14 @@ Para reparar únicamente los atajos: `bash install.sh --shortcuts --keyboard`. P
 | clipboard | Clipboard Indicator: Win+V, búsqueda, favoritos, 50 entradas, modo privado, persistencia solo de favoritos |
 | tiling | Tiling Shell: Snap Assist, zonas, sugerencias, bordes rosa, márgenes de 8 px |
 | btop | Monitor de sistema con tema BlackPink, mantiene otros ajustes |
+| dev | Node 22 + npm de Ubuntu, VS Code, OpenCode con versión fijada y CLI para desarrollo (build-essential, fd, bat, fzf, tmux, neovim, uv, direnv, just, hyperfine, httpie, lazygit). Perfil `--dev`. |
 | plymouth | Animación de inicio negra y rosa, logo propio, basada en el spinner nativo; confirmación y respaldo |
 | debloat | Eliminar Firefox (Snap/APT) y juegos opcionales, individualmente y con confirmación |
 | dualboot | Detectar Windows existente en UEFI, menú GRUB permanente, respaldo |
 | grub-theme | WhiteSur + wallpaper BlackPink para GRUB, respaldo |
 | finish | Activar extensiones después de relogin |
+| low-effects | Desactivar animaciones GNOME, reversible |
+| cleanup | Simular autoremove y limpieza con confirmación |
 | doctor | Diagnóstico sin modificaciones |
 
 ## Módulos nuevos / actualizar un equipo existente
@@ -74,6 +77,17 @@ bash install.sh --plymouth
 ```
 
 No modifica GRUB ni particiones. Personaliza una copia del spinner instalado con animación rosa y marca davooojkk assets, mantiene el plugin nativo de mensajes y contraseña. Requiere Ubuntu con initramfs-tools y alternativa default.plymouth. Regenera solo el initramfs del kernel actual; no fuerza el parámetro splash. Antes de reiniciar, revisar el resultado y el respaldo; probar primero en VM, especialmente con cifrado. No es una modificación de GDM. [Guía de extras](docs/extras.md).
+
+## Perfil de desarrollo
+
+```bash
+bash install.sh --dev --dry-run
+bash install.sh --dev
+```
+
+Instala Node 22 y npm del repositorio de Ubuntu, VS Code (repositorio firmado de Microsoft; si ya está instalado no se toca), OpenCode `1.19.6` (tarball del release verificado con SHA-256, en `~/.opencode/bin`) y utilidades de línea de órdenes con `--no-install-recommends`: build-essential, pkg-config, git, gh, curl, jq, ripgrep, fd, bat, fzf, eza, zoxide, tmux, tree, neovim, sqlite3, pipx, shellcheck, lazygit, direnv, just, hyperfine, httpie, postgresql-client y uv.
+
+El módulo respalda `~/.bashrc` y `~/.local/bin/{fd,bat,uv}` antes de tocarlos y añade un bloque delimitado en `~/.bashrc` para el PATH de OpenCode y los hooks de zoxide/direnv. El binario de OpenCode vive en `~/.opencode/bin` y no se copia en los respaldos (es grande y se reinstala con `--dev`); para quitarlo: `rm -rf ~/.opencode`. Para revertir: `bash restore.sh BACKUP`; después, `pipx uninstall uv` si no quieres conservarlo. Los paquetes APT no se desinstalan automáticamente.
 
 ## Teclados: Español LATAM y Português Brasil
 
@@ -100,12 +114,12 @@ Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--du
 
 ## Personalización y límites
 
-- Nautilus: GTK4/libadwaita requiere aplicar Orchis con `-l`; puede afectar otras aplicaciones GTK4 y actualizaciones. Se respalda `~/.config/gtk-4.0`. Las aplicaciones sandbox pueden no respetar todos los temas.
+- Nautilus: GTK4/libadwaita usa enlaces a Orchis con `--gtk4` (predeterminado); puede afectar otras aplicaciones GTK4 y actualizaciones. Se respalda `~/.config/gtk-4.0`. Las aplicaciones sandbox pueden no respetar todos los temas.
 - Cursor: busca el directorio XCursor Pink Rose con `left_ptr` real. Si no existe, se detiene; no declara éxito falso. Si el nombre cambia, ajustar detector. Algunas apps pueden necesitar relogin o configuración específica.
 - Lockscreen: comparte wallpaper de GNOME cuando la versión lo admite; no cambia GDM ni promete eliminar el blur. Lockscreen Studio se instala con --lockscreen y se activa con --finish; requiere comprobar el bloqueo y desbloqueo reales.
 - WhiteSur es iconografía inspirada en macOS; la variante Pink cambia también otros iconos, no se afirma que sean iconos oficiales Apple.
 - No fuerza compatibilidad de extensiones, no elimina servicios esenciales, no borra perfiles de navegador, no hace `autoremove` automático.
-- Los instaladores de temas externos siguen su propia licencia. Se registra el commit clonado; todavía no se han fijado versiones de todos los repositorios. Antes de una release estable, fijar commits y hashes y revisar código.
+- Temas git fijados a commits, cursor verificado con SHA-256, fuente verificada con el manifiesto de su release. Las extensiones se seleccionan por compatibilidad y registran su hash. Ver límites en docs/hardening.md.
 - `--dry-run` solo muestra los módulos; no simula los comandos internos ni prueba el sistema.
 - Colocar `assets/wallpaper.jpg` con licencia de redistribución antes de publicar. Se prioriza sobre `assets/blackpink.png` (compatibilidad). No hay descarga de respaldo. Plymouth mantiene fondo negro y spinner rosa nativo; no usa la fotografía a pantalla completa.
 
@@ -118,7 +132,7 @@ ls -dt ~/.local/state/davooojkk-assets/backup-*
 bash restore.sh /ruta/al/backup
 ```
 
-Restaura ajustes GNOME y archivos enumerados, no desinstala paquetes ni todos los recursos nuevos. Ver `docs/recovery.md` para GRUB, Plymouth y cursor. Revisar logs antes de compartir (pueden contener datos de máquina).
+Restaura ajustes GNOME y rutas gestionadas de preview.9, incluidos temas, fuentes y cursor. No desinstala paquetes ni revierte APT/Flatpak/arranque automáticamente. Para backups anteriores usa la versión original de restore.sh. Ver `docs/recovery.md` para GRUB, Plymouth y cursor. Revisar logs antes de compartir (pueden contener datos de máquina).
 
 ## Documentación
 
@@ -128,3 +142,5 @@ Restaura ajustes GNOME y archivos enumerados, no desinstala paquetes ni todos lo
 - [Fuentes y licencias](docs/sources.md)
 
 - [Extras BlackPink](docs/extras.md)
+
+- [Endurecimiento, perfiles y medición](docs/hardening.md)

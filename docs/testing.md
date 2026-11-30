@@ -1,8 +1,19 @@
 # Pruebas y roadmap
 
-Estado: preview, sin validación de escritorio/arranque real. CI estática no equivale a pruebas de instalación.
+Preview.9: ejecutar `python3 tests/check-hardening.py` y consultar [matriz adicional](hardening.md). La CI ejecuta ambas suites en Ubuntu 24.04 y la imagen actual.
+
+Estado: preview. Sin validación de escritorio ni de arranque real. La CI y las suites estáticas no equivalen a una instalación.
 
 Matriz objetivo: Ubuntu 24.04 LTS / GNOME 46; Ubuntu 26.04 LTS / GNOME 50; Wayland; laptop con touchpad; VM UEFI con y sin Windows. Versiones intermedias solo si se validan.
+
+Verificado sin instalar (preview.9):
+
+- [x] Sintaxis Bash, compilación Python, `git diff --check` y ambas suites (`check-hardening`, `check-preview`).
+- [x] Los 13 anclajes del actualizador coinciden con `954fc7c`; aplicación real sobre un clon limpio con rollback automático si fallan las pruebas.
+- [x] Pines de Orchis/WhiteSur/grub2-themes iguales al HEAD de upstream; SHA-256 del cursor y de OpenCode comprobados contra el release; manifiesto de Nerd Fonts v3.5.1.
+- [x] Las 6 extensiones tienen build para GNOME 50 (`shell-version` incluye 50) y pasan la validación de ZIP/UUID.
+- [x] Dependencias APT declaradas disponibles en Ubuntu 26.04 (`libgtk-3-bin`, `git`, `curl`, `dconf-cli`, `pipx`...).
+- [x] `--dry-run` de todos los perfiles, incluido `--dev`, sin mutar `$HOME`.
 
 Checklist antes de 2.0 estable:
 
@@ -17,7 +28,8 @@ Checklist antes de 2.0 estable:
 - [ ] Brave Origin estable (`brave-origin`) funciona y es el navegador predeterminado antes de eliminar Firefox; comprobar activación gratuita si aparece.
 - [ ] GRUB UEFI: dos sistemas arrancan, tema visible, recuperación sin Windows ausente.
 - [ ] Restauración de configuración y pruebas de fallos de red.
-- [ ] Fijar versiones/hash de upstream; revisar licencias y ofrecer modo seguro sin override GTK4.
+- [x] Fijar versiones/hash de upstream; revisar licencias y ofrecer modo seguro sin override GTK4. (Queda el crédito exacto del wallpaper; ver `assets/wallpaper-credit.md`.)
+- [ ] Instalar el perfil `--dev` en VM limpia: Node/npm, VS Code, OpenCode y CLI; comprobar el PATH tras relogin y que `pipx uninstall uv` desinstala limpio.
 
 - [ ] Blur My Shell: panel, overview, bloqueo y capturas; verificar consumo de GPU y convivencia con Dhruva.
 - [ ] Clipboard: Win+V, búsqueda, favoritos, modo privado, limpieza; verificar que el historial común no se guarda en disco y que se conservan otros atajos.

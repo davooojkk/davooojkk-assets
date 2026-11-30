@@ -1,3 +1,12 @@
+## v2.0.0-preview.9 (experimental)
+
+- Perfil minimal/full, staging de temas, commits fijados, validación de archivos, fuentes selectivas y mantenimiento conservador.
+- Nuevo perfil `--dev` con Node 22 + npm, VS Code, OpenCode fijado con SHA-256 y CLI de desarrollo; respaldo de `~/.bashrc`, `~/.local/bin` y `~/.opencode/bin`.
+- Recuperación de rutas gestionadas y GRUB, cola de extensiones, métricas y pruebas de regresión.
+- Rollback automático del instalador ante fallos (`restore.sh --yes`), CI única con ambas suites en 24.04 y la imagen actual.
+- Eliminado el gitlink huérfano `davooojkk-assets/`; Nerd Fonts v3.5.1 y `libgtk-3-bin` declarado.
+- Pendiente de validación en GNOME y VM UEFI; no es release estable.
+
 ## v2.0.0-preview.7
 - Wallpaper local JPEG/PNG, conversión validada y módulo independiente.
 - Lockscreen Studio compatible desde GNOME Extensions; configuración BlackPink, respaldo y coordinación con Blur My Shell.

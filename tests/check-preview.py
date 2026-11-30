@@ -8,7 +8,9 @@ class PreviewTests(unittest.TestCase):
         def dry(*flags):
             s=subprocess.check_output(['bash',str(ROOT/'install.sh'),'--dry-run',*flags],text=True)
             return [line.split(': ',1)[1] for line in s.splitlines() if line.startswith('Would run: ')]
-        self.assertEqual(dry(),['shortcuts','keyboard','desktop','terminal','browser','store','blur','clipboard','tiling','btop','lockscreen'])
+        self.assertEqual(dry(),['shortcuts','keyboard','desktop','terminal','btop'])
+        self.assertEqual(dry('--full'),['shortcuts','keyboard','desktop','terminal','browser','store','blur','clipboard','tiling','btop','lockscreen'])
+        self.assertEqual(dry('--dev'),['shortcuts','keyboard','desktop','terminal','btop','dev'])
         self.assertEqual(dry('--plymouth','--btop','--blur','--finish','--btop'),['blur','btop','plymouth','finish'])
         self.assertEqual(dry('--browser'),['browser'])
         self.assertEqual(dry('--keyboard'),['keyboard'])
@@ -51,7 +53,8 @@ class PreviewTests(unittest.TestCase):
             self.assertIn('BackgroundStartColor=0x09090B',(p/'davooojkk-blackpink.plymouth').read_text())
             self.assertEqual(Image.open(p/'animation-0001.png').getpixel((0,0)),(255,128,191,123))
             self.assertEqual(original,(p/'password.png').read_bytes())
-            self.assertEqual(Image.open(p/'watermark.png').size,(520,110))
+            with Image.open(p/'watermark.png') as im:
+                self.assertEqual(im.size,(520,110))
     def test_bad_plugin_refused(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d)/'spinner.plymouth').write_text('ModuleName=script\n')

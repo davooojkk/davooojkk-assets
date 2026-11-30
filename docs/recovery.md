@@ -1,5 +1,7 @@
 # Recuperación
 
+**Preview.9:** consultar [endurecimiento](hardening.md) para el formato de respaldo nuevo, recuperación de temas y rollback de GRUB. Los detalles de preview.7 a continuación son históricos; usar su restore.sh para backups antiguos.
+
 ## GNOME
 
 `restore.sh` restaura las rutas dconf respaldadas y algunos archivos de usuario, incluidas configuraciones GTK4, Kitty, Fastfetch, Btop y carpetas de Dhruva, Blur My Shell, Clipboard Indicator y Tiling Shell. También restaura la configuración de extensiones (solo las carpetas enumeradas en el instalador). Las modificaciones posteriores al respaldo en esas rutas se perderán. Guardar un backup adicional antes de restaurar. No revierte APT, Flatpak, archivos de temas/iconos o cambios de navegador predeterminado.

@@ -22,3 +22,8 @@ for uuid in lockscreen-studio@pedro.projects blur-my-shell@aunetx clipboard-indi
 done
 if command -v update-alternatives >/dev/null; then update-alternatives --query default.plymouth 2>/dev/null | grep -E '^(Value|Status):' || true; fi
 if [[ -f "$HOME/.config/btop/btop.conf" ]]; then grep '^color_theme' "$HOME/.config/btop/btop.conf" || true; fi
+echo '=== Developer tools ==='
+for tool in node npm code opencode uv direnv just hyperfine http lazygit nvim tmux fd bat; do printf '%-10s %s\n' "$tool" "$(command -v "$tool" 2>/dev/null || echo missing)"; done
+for cmd in 'node -v' 'npm -v' 'code --version' 'opencode --version' 'uv --version'; do ${cmd%% *} ${cmd#* } 2>/dev/null | head -n 1 || true; done
+
+source "$(dirname -- "${BASH_SOURCE[0]}")/metrics.sh"

@@ -1,61 +1,107 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/common.sh
 source "$ROOT/scripts/common.sh"
 usage(){ cat <<'TXT'
-DAVOOOJKK ASSETS · BlackPink
-Usage: bash install.sh [--dry-run] [--desktop] [--terminal] [--browser] [--store]
-       [--blur] [--clipboard] [--tiling] [--btop] [--plymouth]
-       [--wallpaper] [--lockscreen] [--shortcuts] [--keyboard] [--gestures] [--debloat] [--dualboot] [--grub-theme] [--finish] [--doctor]
-No modules selected: shortcuts, keyboard, desktop, terminal, browser, store, blur, clipboard, tiling, btop, lockscreen.
---wallpaper: apply the bundled image to GNOME.
---lockscreen: install Lockscreen Studio, activate with --finish.
---shortcuts: apply and verify Windows-style GNOME shortcuts independently.
---keyboard: Spanish (Latin America), Portuguese (Brazil), Super+Space; preserves existing layouts.
---plymouth: optional boot animation, explicit confirmation and separate backup.
---debloat: confirm removal of Firefox and selected optional apps (Brave Origin required).
---dualboot: existing UEFI Windows/Ubuntu only; --grub-theme may also run alone.
---finish: after logging out/in, enable newly installed extensions.
+DAVOOOJKK ASSETS · BlackPink preview.9
+Usage: bash install.sh [--minimal|--full|--dev] [--dry-run] [--gtk4|--native-gtk4] [--module ...]
+Default/minimal: shortcuts, keyboard, desktop, terminal, btop.
+Full: adds browser, store, blur, clipboard, tiling, lockscreen.
+Dev: minimal plus developer tools (Node, VS Code, OpenCode, CLI extras).
+Modules: shortcuts keyboard wallpaper desktop terminal browser store gestures blur clipboard tiling btop dev lockscreen debloat dualboot grub-theme plymouth finish low-effects cleanup doctor
+--dev: developer profile (minimal + dev); never installed unless requested.
+--gtk4: opt into Orchis libadwaita override (default in desktop profile).
+--native-gtk4: leave existing GTK4 configuration unchanged.
+--low-effects: disable GNOME animations (optional, reversible).
+--cleanup: simulate autoremove and optionally clean APT downloads; no automatic package removal.
 TXT
 }
-mods=(); dry=0
-for arg in "$@"; do case "$arg" in
+mods=(); dry=0; profile=; GTK4=1; gtk_choice=
+order=(shortcuts keyboard wallpaper desktop terminal browser store gestures blur clipboard tiling btop dev lockscreen debloat dualboot grub-theme plymouth finish low-effects cleanup doctor)
+for arg in "$@"; do
+ case "$arg" in
  --help|-h) usage; exit 0;; --dry-run) dry=1;;
- --wallpaper|--lockscreen|--desktop|--terminal|--browser|--store|--shortcuts|--keyboard|--gestures|--blur|--clipboard|--tiling|--btop|--plymouth|--debloat|--dualboot|--grub-theme|--finish|--doctor) mods+=("${arg#--}");;
- *) usage; exit 2;; esac; done
-if ((${#mods[@]}==0)); then mods=(shortcuts keyboard desktop terminal browser store blur clipboard tiling btop lockscreen); fi
-# Desktop and terminal selections still include shortcuts, before any theme downloads.
-for m in "${mods[@]}"; do if [[ $m == desktop || $m == terminal ]]; then mods+=(shortcuts); break; fi; done
-# fixed order, unique modules
-order=(shortcuts keyboard wallpaper desktop terminal browser store gestures blur clipboard tiling btop lockscreen debloat dualboot grub-theme plymouth finish doctor)
-selected(){ local x; for x in "${mods[@]}"; do [[ $x == "$1" ]] && return 0; done; return 1; }
-printf 'DAVOOOJKK ASSETS · %s\n' "${mods[*]}"
-if ((dry)); then for m in "${order[@]}"; do if selected "$m"; then echo "Would run: $m"; fi; done; exit 0; fi
+ --minimal|--full|--dev) [[ -z $profile || $profile == "${arg#--}" ]] || die 'Choose one profile'; profile=${arg#--};;
+ --gtk4|--native-gtk4) [[ -z $gtk_choice || $gtk_choice == "$arg" ]] || die 'Choose one GTK4 option'; gtk_choice=$arg; if [[ $arg == --gtk4 ]]; then GTK4=1; else GTK4=0; fi;;
+ *) valid=0; for m in "${order[@]}"; do [[ $arg != "--$m" ]] || valid=1; done; ((valid)) || { usage; exit 2; }; mods+=("${arg#--}");;
+ esac
+done
+if [[ $profile == full ]]; then mods+=(shortcuts keyboard desktop terminal browser store blur clipboard tiling btop lockscreen)
+elif [[ $profile == dev ]]; then mods+=(shortcuts keyboard desktop terminal btop dev)
+elif [[ $profile == minimal || ${#mods[@]} == 0 ]]; then mods+=(shortcuts keyboard desktop terminal btop); fi
+selected(){ local x; for x in "${mods[@]}"; do [[ $x != "$1" ]] || return 0; done; return 1; }
+if selected desktop || selected terminal; then mods+=(shortcuts); fi
+plan=(); for m in "${order[@]}"; do if selected "$m"; then plan+=("$m"); fi; done
+if ((dry)); then for m in "${plan[@]}"; do echo "Would run: $m"; done; if selected desktop; then echo "GTK4 override: $GTK4"; fi; exit 0; fi
 [[ $EUID != 0 ]] || die 'Run as your desktop user, not root.'
 source /etc/os-release
-[[ ${ID:-} == ubuntu ]] || die 'This preview targets Ubuntu only.'
-if selected doctor && ((${#mods[@]}==1)); then bash "$ROOT/scripts/doctor.sh"; exit; fi
-[[ ${XDG_CURRENT_DESKTOP:-} == *GNOME* ]] || die 'Run in a GNOME desktop session.'
+[[ ${ID:-} == ubuntu ]] || die 'Ubuntu only.'
+if [[ ${plan[*]} == doctor ]]; then bash "$ROOT/scripts/doctor.sh"; exit; fi
+umask 077
+STATE="$HOME/.local/state/davooojkk-assets"; mkdir -p "$STATE"
+exec 9>"$STATE/install.lock"; flock -n 9 || die 'Another installation/restore is running.'
+if [[ ${plan[*]} == cleanup ]]; then source "$ROOT/scripts/cleanup.sh"; exit; fi
+[[ ${XDG_CURRENT_DESKTOP:-} == *GNOME* && -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] || die 'Run in your GNOME desktop session.'
 command -v gnome-shell >/dev/null || die 'GNOME Shell not found.'
 GNOME_MAJOR=$(gnome-shell --version | grep -oE '[0-9]+' | head -1)
 [[ $GNOME_MAJOR =~ ^(46|47|48|49|50|51)$ ]] || die "GNOME $GNOME_MAJOR not in target range."
-export GNOME_MAJOR
-STATE="$HOME/.local/state/davooojkk-assets"; mkdir -p "$STATE"
-BACKUP=$(mktemp -d "$STATE/backup-XXXXXXXX"); export BACKUP STATE ROOT
+export GNOME_MAJOR GTK4 STATE ROOT
+WORK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/davooojkk-assets.XXXXXXXX"); export WORK_ROOT
+trap 'rm -rf -- "$WORK_ROOT"' EXIT
+BACKUP=$(mktemp -d "$STATE/backup-XXXXXXXX"); export BACKUP
 exec > >(tee -a "$BACKUP/install.log") 2>&1
-trap 'echo "Installation stopped at line $LINENO. Backup/log: $BACKUP" >&2' ERR
-sudo apt update
-sudo apt install -y git curl ca-certificates python3 python3-gi dconf-cli unzip libglib2.0-bin python3-pil
+rollback(){
+ local line=${1:-?} code=${2:-1}
+ trap - ERR INT TERM
+ echo "Installation stopped at line $line. Backup/log: $BACKUP" >&2
+ if [[ -f "$BACKUP/snapshot-ready" && ! -f "$BACKUP/completed" ]]; then
+  echo 'Rolling back managed files and GNOME settings to the snapshot...' >&2
+  exec 9>&- || true
+  if bash "$ROOT/restore.sh" "$BACKUP" --yes; then
+   echo 'Automatic rollback complete; packages installed by this run are kept.' >&2
+  else
+   echo 'AUTOMATIC ROLLBACK FAILED. Restore manually:' >&2
+   echo "  bash restore.sh $BACKUP" >&2
+  fi
+ fi
+ exit "$code"
+}
+trap 'rollback $LINENO $?' ERR
+trap 'rollback - 130' INT
+trap 'rollback - 143' TERM
+printf '%s\n' "${plan[@]}" > "$BACKUP/modules"
+dpkg-query -W -f='${binary:Package}\t${Version}\t${Status}\n' > "$BACKUP/packages-before.tsv"
+apt-mark showmanual > "$BACKUP/apt-manual-before.txt"
+required=(dconf-cli)
+if selected shortcuts || selected keyboard || selected clipboard || selected finish; then required+=(python3 python3-gi); fi
+if selected shortcuts; then required+=(kitty gnome-system-monitor); fi
+if selected desktop || selected grub-theme; then required+=(git); fi
+if selected desktop; then required+=(libgtk-3-bin); fi
+if selected dev; then required+=(curl ca-certificates git); fi
+if selected desktop || selected wallpaper || selected lockscreen || selected grub-theme || selected plymouth; then required+=(python3 python3-pil); fi
+if selected desktop || selected terminal || selected browser || selected gestures || selected blur || selected clipboard || selected tiling || selected lockscreen; then required+=(curl ca-certificates python3); fi
+if selected desktop || selected terminal || selected btop; then required+=(fontconfig); fi
+if selected btop; then required+=(python3); fi
+if selected finish || selected clipboard; then required+=(libglib2.0-bin); fi
+missing=(); for pkg in "${required[@]}"; do if ! package_installed "$pkg"; then missing+=("$pkg"); fi; done
+if ((${#missing[@]})) || selected desktop || selected terminal || selected browser || selected store || selected btop || selected dev || selected dualboot || selected plymouth; then sudo apt-get update; fi
+if ((${#missing[@]})); then sudo apt-get install -y --no-install-recommends "${missing[@]}"; fi
 for p in /org/gnome/desktop/interface/ /org/gnome/desktop/input-sources/ /org/gnome/desktop/background/ /org/gnome/desktop/screensaver/ /org/gnome/desktop/peripherals/touchpad/ /org/gnome/desktop/wm/preferences/ /org/gnome/desktop/wm/keybindings/ /org/gnome/settings-daemon/plugins/media-keys/ /org/gnome/mutter/keybindings/ /org/gnome/shell/; do
  name=${p//\//_}; dconf dump "$p" > "$BACKUP/$name.dconf"
 done
-for p in .local/share/backgrounds/davooojkk-assets .local/share/gnome-shell/extensions/lockscreen-studio@pedro.projects .config/gtk-4.0 .config/kitty .config/fastfetch .config/btop .icons/default .local/share/gnome-shell/extensions/dhruva@narkagni .local/share/gnome-shell/extensions/blur-my-shell@aunetx .local/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com .local/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com; do
- mkdir -p "$BACKUP/files/$(dirname "$p")"
- if [[ -e "$HOME/$p" || -L "$HOME/$p" ]]; then cp -a "$HOME/$p" "$BACKUP/files/$p"; else printf '%s\n' "$p" >> "$BACKUP/absent-files"; fi
-done
+if selected desktop || selected wallpaper || selected lockscreen || selected grub-theme; then backup_path .local/share/backgrounds/davooojkk-assets; fi
+if selected desktop; then backup_path .icons/default; if ((GTK4)); then backup_path .config/gtk-4.0; fi; fi
+if selected terminal; then for p in .config/kitty .config/fastfetch .local/share/fonts/davooojkk-assets; do backup_path "$p"; done; fi
+if selected btop; then backup_path .config/btop; fi
+if selected dev; then for p in .bashrc .local/bin/fd .local/bin/bat .local/bin/uv; do backup_path "$p"; done; fi
+if selected browser; then for p in .config/mimeapps.list .local/share/applications/mimeapps.list; do backup_path "$p"; done; fi
 if [[ -f "$STATE/pending-extensions" ]]; then cp -a "$STATE/pending-extensions" "$BACKUP/pending-extensions"; else touch "$BACKUP/no-pending-extensions"; fi
 printf '%s\n' "$BACKUP" > "$STATE/latest-backup"
-for m in "${order[@]}"; do if selected "$m"; then echo "=== $m ==="; source "$ROOT/scripts/$m.sh"; fi; done
+touch "$BACKUP/snapshot-ready"
+# shellcheck disable=SC1090  # modules are sourced by name from the validated plan
+for m in "${plan[@]}"; do echo "=== $m ==="; source "$ROOT/scripts/$m.sh"; done
+dpkg-query -W -f='${binary:Package}\t${Version}\t${Status}\n' > "$BACKUP/packages-after.tsv"
+apt-mark showmanual > "$BACKUP/apt-manual-after.txt"
+touch "$BACKUP/completed"
 printf '\nBackup/log: %s\n' "$BACKUP"
-echo 'Save work, log out/in, then run: bash install.sh --finish (if extensions installed).'
+if [[ -s "$STATE/pending-extensions" ]]; then echo 'Save work, log out/in, then run: bash install.sh --finish'; fi

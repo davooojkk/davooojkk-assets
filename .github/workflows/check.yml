@@ -1,13 +1,37 @@
-name: Static checks
+name: Checks
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - run: bash -n install.sh && bash -n restore.sh && for f in scripts/*.sh; do bash -n "$f"; done
-      - run: python3 -m py_compile scripts/*.py
-      - run: python3 -m json.tool config/fastfetch.jsonc >/dev/null
-      - run: bash install.sh --dry-run && bash install.sh --dry-run --keyboard && bash install.sh --dry-run --wallpaper --lockscreen && bash install.sh --dry-run --dualboot --grub-theme
-      - run: sudo apt-get update && sudo apt-get install -y python3-pil fonts-dejavu-core
-      - run: /usr/bin/python3 tests/check-preview.py
+      - uses: actions/checkout@v5
+      - name: Syntax and config
+        run: |
+          for f in install.sh restore.sh scripts/*.sh; do bash -n "$f"; done
+          python3 -m py_compile scripts/*.py tests/*.py
+          python3 -m json.tool config/fastfetch.jsonc >/dev/null
+      - name: Dry-run plans
+        run: |
+          bash install.sh --dry-run
+          bash install.sh --dry-run --minimal
+          bash install.sh --dry-run --full
+          bash install.sh --dry-run --dev
+          bash install.sh --dry-run --keyboard
+          bash install.sh --dry-run --wallpaper --lockscreen
+          bash install.sh --dry-run --dualboot --grub-theme
+          bash install.sh --dry-run --cleanup --low-effects
+          bash install.sh --dry-run --doctor
+      - name: Test dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil fonts-dejavu-core shellcheck
+      - name: ShellCheck
+        run: shellcheck -s bash -S warning install.sh restore.sh scripts/*.sh
+      - name: Hardening suite
+        run: python3 tests/check-hardening.py
+      - name: Regression suite
+        run: /usr/bin/python3 tests/check-preview.py
