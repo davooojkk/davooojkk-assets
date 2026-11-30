@@ -109,7 +109,9 @@ class Hardening(unittest.TestCase):
   for f in sorted((ROOT/'config').glob('*-settings.txt')):
    for n,line in enumerate(f.read_text().splitlines(),1):
     if not line or line.startswith('#'): continue
-    self.assertEqual(line.count('|'),1,f'{f.name}:{n}: {line}')
+    parts=line.split('|')
+    self.assertIn(len(parts),(2,3),f'{f.name}:{n}: {line}')
+    self.assertTrue(all(parts),f'{f.name}:{n}: empty field')
  def test_cleanup_declined(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d);(p/'apt-get').write_text('#!/bin/bash\necho "$*" >> "$CALLS"\n');(p/'sudo').write_text('#!/bin/bash\necho sudo >> "$CALLS"; exit 99\n')
