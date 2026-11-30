@@ -11,6 +11,16 @@ Super+V abre el historial (hasta 50 entradas, búsqueda, fijar, eliminar). Ctrl+
 ## Tiling Shell
 Arrastrar una ventana a borde/parte superior para zonas, usar indicador de panel para elegir layouts. Sugiere otras ventanas para ocupar espacios libres. Márgenes de 8 px y borde rosa de 2 px donde se admite. Conserva Win+flechas y Alt+Tab del sistema, no fuerza tiling automático. Ubuntu trae Tiling Assistant: el instalador intenta deshabilitarlo solo al confirmar que el nuevo está activo. Verifica con `gnome-extensions list --enabled` y no uses dos tilers.
 
+El radio "inteligente" del borde (`enable-smart-window-border-radius`) se deja **desactivado**: muestrea el alpha del borde de la ventana y con ventanas CSD (Chrome/Brave) puede calcular un radio igual a media altura y dibujar una **elipse gigante** en pantalla. Con radio fijo (11 px) el borde rosa sigue viéndose bien. Para volver a probarlo:
+
+```bash
+S=~/.local/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com/schemas
+gsettings --schemadir "$S" set org.gnome.shell.extensions.tilingshell enable-smart-window-border-radius true
+gnome-extensions disable tilingshell@ferrarodomenico.com && gnome-extensions enable tilingshell@ferrarodomenico.com
+```
+
+Si no quieres borde: `... set org.gnome.shell.extensions.tilingshell enable-window-border false`.
+
 ## Btop
 `btop` en Kitty o cualquier terminal; tema `davooojkk-blackpink`. Se respaldan ajustes previos. Salir de Btop antes de instalar/reconfigurar. La disponibilidad de métricas de GPU depende del hardware y compilación.
 

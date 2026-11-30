@@ -15,7 +15,9 @@ enable-window-border|true
 window-use-custom-border-color|true
 window-border-color|'#FF007F'
 window-border-width|2
-enable-smart-window-border-radius|true
+# El radio "inteligente" muestrea el borde de la ventana y con CSD tipo Chrome/Brave
+# puede calcular un radio enorme y dibujar una elipse gigante. Se usa radio fijo (11 px).
+enable-smart-window-border-radius|false
 enable-move-keybindings|false
 override-alt-tab|false
 enable-autotiling|false
