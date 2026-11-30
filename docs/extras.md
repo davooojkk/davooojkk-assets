@@ -11,7 +11,7 @@ Super+V abre el historial (hasta 50 entradas, búsqueda, fijar, eliminar). Ctrl+
 ## Tiling Shell
 Arrastrar una ventana a borde/parte superior para zonas, usar indicador de panel para elegir layouts. Sugiere otras ventanas para ocupar espacios libres. Márgenes de 8 px y borde rosa de 2 px donde se admite. Conserva Win+flechas y Alt+Tab del sistema, no fuerza tiling automático. Ubuntu trae Tiling Assistant: el instalador intenta deshabilitarlo solo al confirmar que el nuevo está activo. Verifica con `gnome-extensions list --enabled` y no uses dos tilers.
 
-El radio "inteligente" del borde (`enable-smart-window-border-radius`) se deja **desactivado**: muestrea el alpha del borde de la ventana y con ventanas CSD (Chrome/Brave) puede calcular un radio igual a media altura y dibujar una **elipse gigante** en pantalla. Con radio fijo (11 px) el borde rosa sigue viéndose bien. Para volver a probarlo:
+El radio "inteligente" del borde (`enable-smart-window-border-radius`) se deja **desactivado**: muestrea el alpha del borde de la ventana y con ventanas CSD (Chrome/Brave) puede calcular un radio igual a media altura y dibujar una **elipse gigante** en pantalla. Con radio fijo (11 px) el borde rosa sigue viéndose bien. El perfil se aplica al instalar `--tiling` y se reaplica en `--finish`. Para volver a probarlo:
 
 ```bash
 S=~/.local/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com/schemas

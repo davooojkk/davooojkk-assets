@@ -86,7 +86,7 @@ if selected desktop || selected wallpaper || selected lockscreen || selected gru
 if selected desktop || selected terminal || selected browser || selected gestures || selected blur || selected clipboard || selected tiling || selected lockscreen; then required+=(curl ca-certificates python3); fi
 if selected desktop || selected terminal || selected btop; then required+=(fontconfig); fi
 if selected btop; then required+=(python3); fi
-if selected finish || selected clipboard; then required+=(libglib2.0-bin); fi
+if selected finish || selected clipboard || selected tiling || selected blur; then required+=(libglib2.0-bin); fi
 # Preflight before any mutation: a full disk or a surprise sudo prompt mid-install is avoidable.
 free_kb=$(df -Pk "$HOME" | awk 'NR==2 {print $4}'); free_kb=${free_kb:-0}
 need_mb=1536; if selected dev; then need_mb=3584; fi
