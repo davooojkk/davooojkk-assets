@@ -52,14 +52,15 @@ trap 'rm -rf -- "$WORK_ROOT"' EXIT
 BACKUP=$(mktemp -d "$STATE/backup-XXXXXXXX"); export BACKUP
 exec > >( exec 9>&-; exec tee -a "$BACKUP/install.log" ) 2>&1
 MAIN_PID=$$
-rollback(){
- # errtrace also fires inside $(...) and ( ... ): never start a rollback from a subshell.
- [[ $BASHPID == "$MAIN_PID" ]] || return 0
- local line=${1:-?} code=${2:-1}
- trap - ERR INT TERM
- echo "Installation stopped at line $line. Backup/log: $BACKUP" >&2
- if [[ -f "$BACKUP/snapshot-ready" && ! -f "$BACKUP/completed" ]]; then
-  echo 'Rolling back managed files and GNOME settings to the snapshot...' >&2
+FAILED_LINE=0
+trap 'FAILED_LINE=$LINENO' ERR
+finish(){
+ local code=$?
+ trap - ERR INT TERM EXIT
+ # An explicit exit (die) does not raise ERR, so the rollback lives on EXIT.
+ # Subshells inherit the EXIT trap: never roll back from a $(...) failure.
+ if [[ $BASHPID == "$MAIN_PID" && $code != 0 && -n ${BACKUP:-} && -f "$BACKUP/snapshot-ready" && ! -f "$BACKUP/completed" ]]; then
+  echo "Installation stopped at line ${FAILED_LINE:-?}. Rolling back managed files and GNOME settings..." >&2
   exec 9>&- || true
   if bash "$ROOT/restore.sh" "$BACKUP" --yes; then
    echo 'Automatic rollback complete; packages installed by this run are kept.' >&2
@@ -67,12 +68,14 @@ rollback(){
    echo 'AUTOMATIC ROLLBACK FAILED. Restore manually:' >&2
    echo "  bash restore.sh $BACKUP" >&2
   fi
+  echo "Backup/log: $BACKUP" >&2
  fi
+ rm -rf -- "$WORK_ROOT"
  exit "$code"
 }
-trap 'rollback $LINENO $?' ERR
-trap 'rollback - 130' INT
-trap 'rollback - 143' TERM
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 printf '%s\n' "${plan[@]}" > "$BACKUP/modules"
 dpkg-query -W -f='${binary:Package}\t${Version}\t${Status}\n' > "$BACKUP/packages-before.tsv"
 apt-mark showmanual > "$BACKUP/apt-manual-before.txt"

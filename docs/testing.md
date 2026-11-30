@@ -34,6 +34,14 @@ bash tests/vm-smoke.sh --after             # tras relogin: --finish y extensione
 
 Criterios de salida a 2.0 en [release.md](release.md).
 
+Inyección de fallos (falla cerrada antes de mutar):
+
+```bash
+bash tests/fault-injection.sh --network
+```
+
+Comprueba: GNOME fuera de rango, sesión no GNOME, segunda ejecución concurrente (bloqueo), disco lleno en el preflight, módulo ausente y red caída (3 reintentos + rollback automático sin tocar temas).
+
 Checklist antes de 2.0 estable:
 
 - [ ] Instalar perfil base en VM limpia y repetir instalación sin perder ajustes.
