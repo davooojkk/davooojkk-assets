@@ -19,6 +19,35 @@ s=re.sub(r'(?m)^(\s*item_color\s*=).*$',r'\1 "#F4E4EF"',s); p.write_text(s)
 PY
 # Refuse links/special files before copying to system directories.
 [[ -z $(find "$work/theme" ! -type d ! -type f -print -quit) ]] || die 'Unexpected GRUB asset type.'
+# Automatic second-OS detection: the permanent GRUB menu is enabled only when another system exists.
+menu_apply=0
+menu=/etc/default/grub.d/99-z-davooojkk-dualboot.cfg
+if sudo test -f "$menu" && sudo cmp -s "$ROOT/config/99-z-davooojkk-dualboot.cfg" "$menu"; then
+ echo 'GRUB menu already enabled; other systems are listed on boot.'
+else
+ rc=0; entries=$(probe_other_os) || rc=$?
+ case $rc in
+  0)
+   echo 'Other operating systems detected:'
+   printf '%s\n' "$entries"
+   if confirm 'Enable the permanent GRUB menu to choose between systems?'; then menu_apply=1
+   else warn 'Other system detected; the GRUB menu is left untouched.'; fi;;
+  1) echo 'Only this Ubuntu detected; the GRUB menu is left untouched.';;
+  *) warn 'Could not detect other systems; the GRUB menu is left untouched. Use --dualboot for a deeper scan.';;
+ esac
+fi
+if ((menu_apply)); then
+ mb=$(sudo mktemp -d /var/backups/davooojkk-grub-XXXXXXXX)
+ sudo cp -a /etc/default/grub /etc/default/grub.d /boot/grub/grub.cfg "$mb/"
+ printf '%s\n' "$mb" > "$BACKUP/grub-backup-path"
+ if ! sudo install -m 644 "$ROOT/config/99-z-davooojkk-dualboot.cfg" /etc/default/grub.d/99-z-davooojkk-dualboot.cfg \
+    || ! sudo update-grub || ! sudo grub-script-check /boot/grub/grub.cfg; then
+  warn 'GRUB menu failed; attempting rollback.'
+  bash "$ROOT/scripts/restore-grub.sh" "$mb" --yes || warn 'Rollback failed; do not reboot.'
+  die 'GRUB menu configuration failed.'
+ fi
+ echo "GRUB menu enabled for the detected systems. Backup: $mb."
+fi
 src="$work/theme"; dst=/boot/grub/themes/davooojkk-blackpink; cfg=/etc/default/grub.d/99-z-davooojkk-theme.cfg
 b=$(sudo mktemp -d /var/backups/davooojkk-theme-XXXXXXXX)
 sudo cp -a /etc/default/grub /etc/default/grub.d /boot/grub/grub.cfg "$b/"

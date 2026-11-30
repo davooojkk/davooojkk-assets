@@ -9,6 +9,8 @@ if [[ $b == /var/backups/davooojkk-theme-* ]]; then
  cfg=99-z-davooojkk-theme.cfg; dst=/boot/grub/themes/davooojkk-blackpink
  sudo rm -rf -- "$dst"
  if sudo test -e "$b/previous-theme"; then sudo cp -a "$b/previous-theme" "$dst"; fi
+ # The menu layer is only touched if it was already there when this theme run started.
+ if sudo test -f "$b/grub.d/99-z-davooojkk-dualboot.cfg"; then sudo cp -a "$b/grub.d/99-z-davooojkk-dualboot.cfg" /etc/default/grub.d/99-z-davooojkk-dualboot.cfg; fi
 else cfg=99-z-davooojkk-dualboot.cfg; fi
 if sudo test -f "$b/grub.d/$cfg"; then sudo cp -a "$b/grub.d/$cfg" "/etc/default/grub.d/$cfg"; else sudo rm -f -- "/etc/default/grub.d/$cfg"; fi
 sudo update-grub; sudo grub-script-check /boot/grub/grub.cfg

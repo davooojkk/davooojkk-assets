@@ -42,7 +42,7 @@ Sustituye XXXXXXXX por la ruta real. No reinicies si falla update-initramfs. El 
 
 ## GRUB
 
-El log indica la ruta en `/var/backups/davooojkk-*`. Inspeccionar copia original de `/etc/default/grub` y `/etc/default/grub.d`. No editar `/boot/grub/grub.cfg` manualmente ni copiar desde otra máquina.
+El log indica la ruta en `/var/backups/davooojkk-*`. Inspeccionar copia original de `/etc/default/grub` y `/etc/default/grub.d`. No editar `/boot/grub/grub.cfg` manualmente ni copiar desde otra máquina. `restore-grub.sh` con un backup de `theme` restaura el tema y, si el archivo existía al iniciar esa ejecución, también la capa de menú (`99-z-davooojkk-dualboot.cfg`); con un backup de `grub` restaura o retira la capa de menú.
 
 Para desactivar las capas de configuración nuevas, si existen:
 

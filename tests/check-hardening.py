@@ -105,6 +105,35 @@ class Hardening(unittest.TestCase):
    self.assertEqual(r.returncode,0,out)
    self.assertTrue((h/'ok').exists(),out)
    self.assertNotIn('Rolling back',out)
+ def test_grub_menu_config(self):
+  s=(ROOT/'config/99-z-davooojkk-dualboot.cfg').read_text()
+  self.assertIn('GRUB_TIMEOUT_STYLE=menu',s)
+  self.assertIn('GRUB_DISABLE_OS_PROBER=false',s)
+ def test_probe_other_os(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);b=p/'bin';b.mkdir();h=p/'home';h.mkdir();backup=p/'backup';backup.mkdir()
+   stubs={'sudo':'exec "$@"','apt-get':'exit 0','apt':'exit 0'}
+   for name,body in stubs.items():(b/name).write_text(f'#!/bin/bash\n{body}\n');(b/name).chmod(0o755)
+   env=dict(os.environ,PATH=f'{b}:{os.environ["PATH"]}',BACKUP=str(backup))
+   probe='source "$1"; probe_other_os'
+   (b/'os-prober').write_text('#!/bin/bash\necho "/dev/sda1@/EFI/Microsoft/Boot/bootmgfw.efi:Windows Boot Manager:Windows:chain"\n');(b/'os-prober').chmod(0o755)
+   r=subprocess.run(['bash','-c',probe,'_',str(ROOT/'scripts/common.sh')],capture_output=True,text=True,env=env)
+   self.assertEqual(r.returncode,0,r.stderr); self.assertIn('Windows',r.stdout)
+   self.assertIn('Windows',(backup/'os-prober.txt').read_text())
+   (b/'os-prober').write_text('#!/bin/bash\nexit 0\n')
+   r=subprocess.run(['bash','-c',probe,'_',str(ROOT/'scripts/common.sh')],capture_output=True,text=True,env=env)
+   self.assertEqual(r.returncode,1,r.stderr)
+   (b/'os-prober').unlink()
+   # Simulate APT installing os-prober during detection: a PATH without the real os-prober.
+   b3=p/'bin3';b3.mkdir()
+   shutil.copy(b/'sudo',b3/'sudo'); shutil.copy(b/'apt-get',b3/'apt-get')
+   os.symlink(shutil.which('timeout') or '/usr/bin/timeout',b3/'timeout')
+   os.symlink(shutil.which('chmod') or '/bin/chmod',b3/'chmod')
+   (b3/'apt-get').write_text(f'#!/bin/bash\nprintf "#!/bin/bash\\necho /dev/sda2:Windows:x:efi\\n" > {b3}/os-prober && chmod +x {b3}/os-prober\n')
+   (b3/'apt-get').chmod(0o755)
+   env3=dict(os.environ,PATH=str(b3),BACKUP=str(backup))
+   r=subprocess.run(['/bin/bash','-c',probe,'_',str(ROOT/'scripts/common.sh')],capture_output=True,text=True,env=env3)
+   self.assertEqual(r.returncode,0,r.stderr); self.assertIn('Windows',r.stdout)
  def test_settings_files(self):
   for f in sorted((ROOT/'config').glob('*-settings.txt')):
    for n,line in enumerate(f.read_text().splitlines(),1):

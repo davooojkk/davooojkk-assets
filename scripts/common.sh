@@ -40,6 +40,20 @@ clone_project(){
  printf '%s %s\n' "$url" "$ref" >> "$BACKUP/upstream-versions.txt"
 }
 download(){ curl --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 240 --retry 2 -fsSL "$1" -o "$2"; }
+# Detect another operating system with os-prober (needs root). Prints the entries found.
+# Exit: 0 = other OS visible, 1 = only this Ubuntu, 2 = detection could not run.
+probe_other_os(){
+ local out rc=0
+ if ! command -v os-prober >/dev/null; then
+  sudo apt-get install -y --no-install-recommends os-prober || return 2
+ fi
+ rc=0; out=$(timeout 120 sudo os-prober 2>"$BACKUP/os-prober.err") || rc=$?
+ printf '%s\n' "$out" > "$BACKUP/os-prober.txt"
+ if (( rc == 124 )); then warn 'os-prober timed out; detection skipped.'; return 2; fi
+ if (( rc != 0 )); then warn 'os-prober failed; detection skipped (see backup log).'; return 2; fi
+ [[ -n $out ]] && { printf '%s\n' "$out"; return 0; }
+ return 1
+}
 wallpaper(){
  local dir="$HOME/.local/share/backgrounds/davooojkk-assets" src tmp
  managed_dir .local/share/backgrounds/davooojkk-assets; WALL="$dir/blackpink.png"

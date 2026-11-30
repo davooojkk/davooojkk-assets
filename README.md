@@ -55,7 +55,7 @@ Para reparar únicamente los atajos: `bash install.sh --shortcuts --keyboard`. P
 | plymouth | Animación de inicio negra y rosa, logo propio, basada en el spinner nativo; confirmación y respaldo |
 | debloat | Eliminar Firefox (Snap/APT) y juegos opcionales, individualmente y con confirmación |
 | dualboot | Detectar Windows existente en UEFI, menú GRUB permanente, respaldo |
-| grub-theme | WhiteSur + wallpaper BlackPink para GRUB, respaldo |
+| grub-theme | WhiteSur + wallpaper BlackPink para GRUB, respaldo. Detecta otros sistemas con `os-prober` y activa el menú permanente solo entonces; con solo Ubuntu no toca el menú. |
 | finish | Activar extensiones después de relogin |
 | low-effects | Desactivar animaciones GNOME, reversible |
 | cleanup | Simular autoremove y limpieza con confirmación |
@@ -110,7 +110,7 @@ bash install.sh --grub-theme
 # Revisar resultados antes de reiniciar.
 ```
 
-Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--dualboot`.
+Si solo quieres tema GRUB en Ubuntu, puedes seleccionar `--grub-theme` sin `--dualboot`: el tema detecta otros sistemas con `os-prober` y, si hay uno, propone activar el menú permanente con confirmación; con solo Ubuntu deja el menú como está. La detección automática no sustituye el escaneo profundo de `--dualboot` (`efibootmgr`, `lsblk`, verificación de entrada de Windows en el menú).
 
 ## Personalización y límites
 

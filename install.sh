@@ -83,6 +83,7 @@ required=(dconf-cli)
 if selected shortcuts || selected keyboard || selected clipboard || selected finish; then required+=(python3 python3-gi); fi
 if selected shortcuts; then required+=(kitty gnome-system-monitor); fi
 if selected desktop || selected grub-theme; then required+=(git); fi
+if selected grub-theme; then required+=(os-prober); fi
 if selected desktop; then required+=(libgtk-3-bin); fi
 if selected dev; then required+=(curl ca-certificates git); fi
 if selected desktop || selected wallpaper || selected lockscreen || selected grub-theme || selected plymouth; then required+=(python3 python3-pil); fi
