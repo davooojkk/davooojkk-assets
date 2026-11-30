@@ -23,7 +23,16 @@ bash tests/sandbox-install.sh --dev                    # incluye OpenCode real
 SANDBOX_RUNS=2 bash tests/sandbox-install.sh --dev     # idempotencia
 ```
 
-Usa un `$HOME` temporal, bus D-Bus/dconf privado y stubs de `sudo`, APT y GNOME; requiere red (temas, cursor, extensión y OpenCode reales) y no forma parte de la CI. Comprueba 24–31 condiciones (tema, iconos, cursor, GTK4, fuentes, wallpaper, gsettings, respaldo y restauración).
+Usa un `$HOME` temporal, bus D-Bus/dconf privado y stubs de `sudo`, APT y GNOME; requiere red (temas, cursor, extensión y OpenCode reales) y no forma parte de la CI. Comprueba 24–31 condiciones (tema, iconos, cursor, GTK4, fuentes, wallpaper, gsettings, respaldo y restauración). Un workflow semanal (`sandbox.yml`) la ejecuta en `ubuntu-26.04`.
+
+Validación real en VM/equipo de pruebas:
+
+```bash
+bash tests/vm-smoke.sh --profile minimal   # instala y genera informe + métricas
+bash tests/vm-smoke.sh --after             # tras relogin: --finish y extensiones
+```
+
+Criterios de salida a 2.0 en [release.md](release.md).
 
 Checklist antes de 2.0 estable:
 

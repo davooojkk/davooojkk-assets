@@ -1,0 +1,23 @@
+name: Sandbox install
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            sassc libgtk-3-bin fontconfig dbus dconf-cli dconf-service libglib2.0-bin \
+            python3-gi gsettings-desktop-schemas gnome-shell-common mutter-common gnome-settings-daemon-common
+      - name: Minimal profile + restore
+        run: timeout 900 bash tests/sandbox-install.sh
+      - name: Dev profile, two runs (idempotency)
+        run: SANDBOX_RUNS=2 timeout 1500 bash tests/sandbox-install.sh --dev

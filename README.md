@@ -6,7 +6,7 @@ Postinstalación modular de Ubuntu Desktop + GNOME. No es una distribución, ISO
 
 ## Estado
 
-Vista previa para Ubuntu 24.04/26.04 y GNOME 46–51 (objetivos, no certificación de compatibilidad). Se comprueba la versión real al iniciar. Wayland recomendado. El instalador y la estructura deben probarse en VM y laptop antes de publicar una release estable.
+Vista previa para Ubuntu 24.04/26.04 y GNOME 46–51 (objetivos, no certificación de compatibilidad). Se comprueba la versión real al iniciar. Wayland recomendado. El instalador y la estructura deben probarse en VM y laptop antes de publicar una release estable: criterios y evidencia en [salir de preview](docs/release.md).
 
 ## Inicio rápido
 

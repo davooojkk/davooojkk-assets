@@ -8,6 +8,7 @@
 - Estabilidad: el tar del cursor (853 MB) ya no se rechaza, el rollback libera el bloqueo y no se dispara desde subprocesos, preflight de espacio/módulos/sudo, reintentos de red, `apt-get update` no fatal y `--store` tolerante a fallos.
 - Tiling Shell: radio de borde fijo; el radio "inteligente" dibujaba una elipse gigante con ventanas CSD (Chrome/Brave). El perfil se aplica al instalar `--tiling`, no solo en `--finish`.
 - Nuevo `tests/sandbox-install.sh`: instalación completa en un HOME/D-Bus aislado con 24–31 comprobaciones y restauración.
+- `tests/vm-smoke.sh` y `docs/release.md`: kit de validación real (instalación, `--finish`, métricas e informe) y criterios de salida a 2.0. CI explícita en 24.04/26.04 y sandbox semanal.
 - Pendiente de validación en GNOME y VM UEFI; no es release estable.
 
 ## v2.0.0-preview.7
