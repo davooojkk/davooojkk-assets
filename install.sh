@@ -32,6 +32,7 @@ elif [[ $profile == minimal || ${#mods[@]} == 0 ]]; then mods+=(shortcuts keyboa
 selected(){ local x; for x in "${mods[@]}"; do [[ $x != "$1" ]] || return 0; done; return 1; }
 if selected desktop || selected terminal; then mods+=(shortcuts); fi
 plan=(); for m in "${order[@]}"; do if selected "$m"; then plan+=("$m"); fi; done
+for m in "${plan[@]}"; do [[ -f "$ROOT/scripts/$m.sh" ]] || die "Missing module file: scripts/$m.sh"; done
 if ((dry)); then for m in "${plan[@]}"; do echo "Would run: $m"; done; if selected desktop; then echo "GTK4 override: $GTK4"; fi; exit 0; fi
 [[ $EUID != 0 ]] || die 'Run as your desktop user, not root.'
 source /etc/os-release
@@ -49,8 +50,11 @@ export GNOME_MAJOR GTK4 STATE ROOT
 WORK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/davooojkk-assets.XXXXXXXX"); export WORK_ROOT
 trap 'rm -rf -- "$WORK_ROOT"' EXIT
 BACKUP=$(mktemp -d "$STATE/backup-XXXXXXXX"); export BACKUP
-exec > >(tee -a "$BACKUP/install.log") 2>&1
+exec > >( exec 9>&-; exec tee -a "$BACKUP/install.log" ) 2>&1
+MAIN_PID=$$
 rollback(){
+ # errtrace also fires inside $(...) and ( ... ): never start a rollback from a subshell.
+ [[ $BASHPID == "$MAIN_PID" ]] || return 0
  local line=${1:-?} code=${2:-1}
  trap - ERR INT TERM
  echo "Installation stopped at line $line. Backup/log: $BACKUP" >&2
@@ -83,8 +87,13 @@ if selected desktop || selected terminal || selected browser || selected gesture
 if selected desktop || selected terminal || selected btop; then required+=(fontconfig); fi
 if selected btop; then required+=(python3); fi
 if selected finish || selected clipboard; then required+=(libglib2.0-bin); fi
+# Preflight before any mutation: a full disk or a surprise sudo prompt mid-install is avoidable.
+free_kb=$(df -Pk "$HOME" | awk 'NR==2 {print $4}'); free_kb=${free_kb:-0}
+need_mb=1536; if selected dev; then need_mb=3584; fi
+if (( free_kb < need_mb * 1024 )); then die "Not enough free space in $HOME: ${need_mb} MB required, $((free_kb/1024)) MB available."; fi
+if ! sudo -n true 2>/dev/null; then warn 'sudo will ask for your password during this run; it does not run the installer as root.'; fi
 missing=(); for pkg in "${required[@]}"; do if ! package_installed "$pkg"; then missing+=("$pkg"); fi; done
-if ((${#missing[@]})) || selected desktop || selected terminal || selected browser || selected store || selected btop || selected dev || selected dualboot || selected plymouth; then sudo apt-get update; fi
+if ((${#missing[@]})) || selected desktop || selected terminal || selected browser || selected store || selected btop || selected dev || selected dualboot || selected plymouth; then sudo apt-get update || warn 'apt-get update failed; continuing with cached package indexes.'; fi
 if ((${#missing[@]})); then sudo apt-get install -y --no-install-recommends "${missing[@]}"; fi
 for p in /org/gnome/desktop/interface/ /org/gnome/desktop/input-sources/ /org/gnome/desktop/background/ /org/gnome/desktop/screensaver/ /org/gnome/desktop/peripherals/touchpad/ /org/gnome/desktop/wm/preferences/ /org/gnome/desktop/wm/keybindings/ /org/gnome/settings-daemon/plugins/media-keys/ /org/gnome/mutter/keybindings/ /org/gnome/shell/; do
  name=${p//\//_}; dconf dump "$p" > "$BACKUP/$name.dconf"

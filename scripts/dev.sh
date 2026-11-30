@@ -14,7 +14,7 @@ for pkg in "${dev_apt[@]}"; do
   available+=("$pkg")
  else warn "Package unavailable in APT: $pkg"; fi
 done
-((${#available[@]})) && sudo apt-get install -y --no-install-recommends "${available[@]}"
+if ((${#available[@]})); then sudo apt-get install -y --no-install-recommends "${available[@]}"; fi
 
 # Debian/Ubuntu rename these binaries; expose the expected names without sudo.
 for pair in fd:fdfind bat:batcat; do
@@ -86,7 +86,7 @@ marker='# >>> davooojkk-assets dev >>>'
 if [[ -L $HOME/.bashrc ]]; then die 'Refusing symlinked .bashrc.'; fi
 if ! grep -Fqx "$marker" "$HOME/.bashrc" 2>/dev/null; then
  backup_path .bashrc
- [[ -f $HOME/.bashrc ]] || : > "$HOME/.bashrc"
+ if [[ -s $HOME/.bashrc && $(tail -c 1 "$HOME/.bashrc" | wc -l) == 0 ]]; then printf '\n' >> "$HOME/.bashrc"; fi
  cat >> "$HOME/.bashrc" <<'CFG'
 # >>> davooojkk-assets dev >>>
 case ":$PATH:" in *":$HOME/.opencode/bin:"*) ;; *) PATH="$HOME/.opencode/bin:$PATH" ;; esac

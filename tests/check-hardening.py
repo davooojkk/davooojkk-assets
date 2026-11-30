@@ -1,4 +1,4 @@
-import importlib.util,json,os,stat,subprocess,tempfile,unittest,zipfile,tarfile,io
+import importlib.util,json,os,shutil,stat,subprocess,tempfile,unittest,zipfile,tarfile,io
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('ext',ROOT/'scripts/validate-extension.py')
@@ -62,6 +62,49 @@ class Hardening(unittest.TestCase):
    r=subprocess.run(['bash',str(ROOT/'restore.sh'),str(b),'--yes'],capture_output=True,text=True,input='',env=dict(os.environ,HOME=str(h),PATH=f'{bindir}:{os.environ["PATH"]}'))
    self.assertEqual(r.returncode,0,r.stderr)
    self.assertEqual((h/'.bashrc').read_text(),'original\n')
+ def test_rollback_automatic(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);repo=p/'repo';(repo/'scripts').mkdir(parents=True)
+   shutil.copy(ROOT/'install.sh',repo/'install.sh');shutil.copy(ROOT/'restore.sh',repo/'restore.sh')
+   for f in ('common.sh','btop.sh'):shutil.copy(ROOT/'scripts'/f,repo/'scripts'/f)
+   # A module that changes a managed file and then fails must be reverted by the automatic rollback.
+   (repo/'scripts/btop.sh').write_text('echo changed > "$HOME/.config/btop/btop.conf"\nfalse\n')
+   h=p/'home';(h/'.config/btop').mkdir(parents=True);(h/'.config/btop/btop.conf').write_text('original\n')
+   b=p/'bin';b.mkdir()
+   stubs={'sudo':'[[ ${1:-} == -n ]] && shift; exec "$@"','apt-get':'exit 0','apt-mark':'echo manual','dconf':'exit 0','fc-cache':'exit 0','gnome-shell':'echo "GNOME Shell 50.1"','dpkg-query':'echo "install ok installed"'}
+   for name,body in stubs.items():(b/name).write_text(f'#!/bin/bash\n{body}\n');(b/name).chmod(0o755)
+   env=dict(os.environ,HOME=str(h),PATH=f'{b}:{os.environ["PATH"]}',XDG_CURRENT_DESKTOP='ubuntu:GNOME',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')
+   r=subprocess.run(['bash',str(repo/'install.sh'),'--btop'],capture_output=True,text=True,input='',env=env)
+   out=r.stdout+r.stderr
+   self.assertNotEqual(r.returncode,0,out)
+   self.assertIn('Automatic rollback complete',out)
+   self.assertNotIn('Another installation/restore is running',out)
+   self.assertEqual((h/'.config/btop/btop.conf').read_text(),'original\n')
+ def test_cursor_tar_large_allowed(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);dest=p/'dest';dest.mkdir();tar=p/'ok.tar.gz';chunk=b'\0'*(8*1024*1024)
+   # Stored (compresslevel=0) so the ratio guard stays quiet while the total exceeds the old 256 MiB cap.
+   with tarfile.open(tar,'w:gz',compresslevel=0) as t:
+    for i in range(33):
+     info=tarfile.TarInfo(f'f{i}');info.size=len(chunk);t.addfile(info,io.BytesIO(chunk))
+   subprocess.run(['python3',str(ROOT/'scripts/extract-cursor.py'),str(tar),str(dest)],check=True)
+   self.assertEqual(len(list(dest.iterdir())),33)
+ def test_trap_ignores_subshells(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);repo=p/'repo';(repo/'scripts').mkdir(parents=True)
+   shutil.copy(ROOT/'install.sh',repo/'install.sh');shutil.copy(ROOT/'restore.sh',repo/'restore.sh')
+   for f in ('common.sh','btop.sh'):shutil.copy(ROOT/'scripts'/f,repo/'scripts'/f)
+   # A failing command substitution must not trigger the rollback trap.
+   (repo/'scripts/btop.sh').write_text('echo "$(false)"\necho ok > "$HOME/ok"\n')
+   h=p/'home';h.mkdir();b=p/'bin';b.mkdir()
+   stubs={'sudo':'[[ ${1:-} == -n ]] && shift; exec "$@"','apt-get':'exit 0','apt-mark':'echo manual','dconf':'exit 0','fc-cache':'exit 0','gnome-shell':'echo "GNOME Shell 50.1"','dpkg-query':'echo "install ok installed"'}
+   for name,body in stubs.items():(b/name).write_text(f'#!/bin/bash\n{body}\n');(b/name).chmod(0o755)
+   env=dict(os.environ,HOME=str(h),PATH=f'{b}:{os.environ["PATH"]}',XDG_CURRENT_DESKTOP='ubuntu:GNOME',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')
+   r=subprocess.run(['bash',str(repo/'install.sh'),'--btop'],capture_output=True,text=True,input='',env=env)
+   out=r.stdout+r.stderr
+   self.assertEqual(r.returncode,0,out)
+   self.assertTrue((h/'ok').exists(),out)
+   self.assertNotIn('Rolling back',out)
  def test_cleanup_declined(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d);(p/'apt-get').write_text('#!/bin/bash\necho "$*" >> "$CALLS"\n');(p/'sudo').write_text('#!/bin/bash\necho sudo >> "$CALLS"; exit 99\n')

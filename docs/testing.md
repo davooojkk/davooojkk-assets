@@ -15,6 +15,16 @@ Verificado sin instalar (preview.9):
 - [x] Dependencias APT declaradas disponibles en Ubuntu 26.04 (`libgtk-3-bin`, `git`, `curl`, `dconf-cli`, `pipx`...).
 - [x] `--dry-run` de todos los perfiles, incluido `--dev`, sin mutar `$HOME`.
 
+Instalación en sandbox (sin tocar el sistema):
+
+```bash
+bash tests/sandbox-install.sh                          # minimal + restore automático
+bash tests/sandbox-install.sh --dev                    # incluye OpenCode real
+SANDBOX_RUNS=2 bash tests/sandbox-install.sh --dev     # idempotencia
+```
+
+Usa un `$HOME` temporal, bus D-Bus/dconf privado y stubs de `sudo`, APT y GNOME; requiere red (temas, cursor, extensión y OpenCode reales) y no forma parte de la CI. Comprueba 24–31 condiciones (tema, iconos, cursor, GTK4, fuentes, wallpaper, gsettings, respaldo y restauración).
+
 Checklist antes de 2.0 estable:
 
 - [ ] Instalar perfil base en VM limpia y repetir instalación sin perder ajustes.

@@ -24,13 +24,18 @@ backup_path(){
 # Never mutate through a symlink at the leaf for directory-based modules.
 managed_dir(){ backup_path "$1" && [[ ! -L "$HOME/$1" ]] && mkdir -p "$HOME/$1" || die "Unsafe directory: $1"; }
 clone_project(){
- local url=$1 dir=$2 ref
+ local url=$1 dir=$2 ref attempt
  case "$url" in
  https://github.com/vinceliuice/Orchis-theme.git) ref=a4c48a425e63808345e824495964bd9c2f462e04;;
  https://github.com/vinceliuice/WhiteSur-icon-theme.git) ref=73d8040da51a9ed74e47c7366e7e9ff437601a5c;;
  https://github.com/vinceliuice/grub2-themes.git) ref=4c5a77125b93f833edc9bf7b14a899faa8ac79c6;;
  *) die "Unpinned upstream: $url";; esac
- git init -q "$dir"; git -C "$dir" fetch --depth=1 "$url" "$ref"; git -C "$dir" checkout -q --detach FETCH_HEAD
+ for attempt in 1 2 3; do
+  rm -rf -- "$dir"; git init -q "$dir" || die "Cannot initialise staging clone for $url"
+  if git -C "$dir" fetch --depth=1 "$url" "$ref" && git -C "$dir" checkout -q --detach FETCH_HEAD; then break; fi
+  [[ $attempt == 3 ]] && die "Cannot fetch $url after $attempt attempts."
+  warn "Network retry $attempt/3 for $url"; sleep 2
+ done
  [[ $(git -C "$dir" rev-parse HEAD) == "$ref" ]] || die 'Upstream revision mismatch.'
  printf '%s %s\n' "$url" "$ref" >> "$BACKUP/upstream-versions.txt"
 }

@@ -5,6 +5,8 @@
 - Recuperación de rutas gestionadas y GRUB, cola de extensiones, métricas y pruebas de regresión.
 - Rollback automático del instalador ante fallos (`restore.sh --yes`), CI única con ambas suites en 24.04 y la imagen actual.
 - Eliminado el gitlink huérfano `davooojkk-assets/`; Nerd Fonts v3.5.1 y `libgtk-3-bin` declarado.
+- Estabilidad: el tar del cursor (853 MB) ya no se rechaza, el rollback libera el bloqueo y no se dispara desde subprocesos, preflight de espacio/módulos/sudo, reintentos de red, `apt-get update` no fatal y `--store` tolerante a fallos.
+- Nuevo `tests/sandbox-install.sh`: instalación completa en un HOME/D-Bus aislado con 24–31 comprobaciones y restauración.
 - Pendiente de validación en GNOME y VM UEFI; no es release estable.
 
 ## v2.0.0-preview.7
