@@ -22,7 +22,7 @@ if [[ -f "$STATE/pending-extensions" ]]; then
   grep -Eq '^[[:space:]]*State: ACTIVE[[:space:]]*$' <<< "$info" || { warn "$uuid not confirmed ACTIVE; retained in queue"; continue; }
   case "$uuid" in
    tilingshell@ferrarodomenico.com)
-    local enabled; enabled=$(gnome-extensions list --enabled) || enabled=
+    enabled=$(gnome-extensions list --enabled) || enabled=
     for old in tiling-assistant@ubuntu.com tiling-assistant@leleat-on-github; do
      if grep -Fxq "$old" <<<"$enabled"; then gnome-extensions disable "$old" || warn "Could not disable $old"; fi
     done;;
