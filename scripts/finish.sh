@@ -22,8 +22,9 @@ if [[ -f "$STATE/pending-extensions" ]]; then
   grep -Eq '^[[:space:]]*State: ACTIVE[[:space:]]*$' <<< "$info" || { warn "$uuid not confirmed ACTIVE; retained in queue"; continue; }
   case "$uuid" in
    tilingshell@ferrarodomenico.com)
+    local enabled; enabled=$(gnome-extensions list --enabled) || enabled=
     for old in tiling-assistant@ubuntu.com tiling-assistant@leleat-on-github; do
-     if gnome-extensions list --enabled | grep -Fxq "$old"; then gnome-extensions disable "$old" || warn "Could not disable $old"; fi
+     if grep -Fxq "$old" <<<"$enabled"; then gnome-extensions disable "$old" || warn "Could not disable $old"; fi
     done;;
    lockscreen-studio@pedro.projects)
     if blurdir=$(ext_schema_dir blur-my-shell@aunetx); then ext_set "$blurdir" org.gnome.shell.extensions.blur-my-shell.lockscreen blur false || true; fi;;

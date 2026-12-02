@@ -8,7 +8,11 @@ ext_schema_dir(){
 ext_set(){
  local dir=$1 schema=$2 key=$3 value=$4
  local -a args=(); [[ -z $dir ]] || args=(--schemadir "$dir")
- if gsettings "${args[@]}" list-keys "$schema" 2>/dev/null | grep -Fxq "$key"; then
+ local keys
+ keys=$(gsettings "${args[@]}" list-keys "$schema" 2>/dev/null) || keys=
+ # grep -q on a pipe exits early; under pipefail the writer's SIGPIPE (141) would
+ # mask a successful match, so the keys are fully captured before comparing.
+ if [[ -n $keys ]] && grep -Fxq "$key" <<<"$keys"; then
   gsettings "${args[@]}" set "$schema" "$key" "$value" || { warn "Rejected: $schema $key"; return 1; }
  else warn "Unavailable: $schema $key"; return 1; fi
 }
@@ -25,7 +29,10 @@ configure_blur(){
   [[ -n $suffix && $suffix != \#* ]] || continue
   spec=org.gnome.shell.extensions.blur-my-shell
   [[ $suffix == base ]] || spec+=.$suffix
-  if [[ $suffix == lockscreen && $k == blur ]] && gnome-extensions list --enabled | grep -Fxq lockscreen-studio@pedro.projects; then v=false; fi
+  if [[ $suffix == lockscreen && $k == blur ]]; then
+   local enabled; enabled=$(gnome-extensions list --enabled) || enabled=
+   if grep -Fxq lockscreen-studio@pedro.projects <<<"$enabled"; then v=false; fi
+  fi
   ext_set "$dir" "$spec" "$k" "$v" || true
  done < "$ROOT/config/blur-settings.txt"
 }
