@@ -17,6 +17,8 @@ bash install.sh --dry-run
 bash install.sh
 ```
 
+Sin argumentos y en una terminal se abre el **menú interactivo** (fzf; menú numerado si falta): eliges perfil, ves el resumen exacto y confirmas antes de que cambie cualquier cosa. `--menu` fuerza el menú (no se combina con perfil ni módulos). Sin terminal (CI, scripts) el comportamiento por flags queda intacto y no se pide confirmación.
+
 Se utiliza el wallpaper local incluido. Verificar licencia antes de redistribuir (ver assets/README.md).
 
 Por defecto (`--minimal`): shortcuts + keyboard + desktop + terminal + btop. Conserva BlackPink y Dhruva compatible. `--dev` añade el perfil de desarrollo (Node, npm, VS Code, OpenCode y CLI). `--full` recupera el perfil anterior con navegador, tienda y extensiones. `--native-gtk4` conserva GTK4 existente; `--low-effects` desactiva animaciones GNOME. El historial del portapapeles es opcional. `--cleanup` simula autoremove y ofrece limpieza con confirmación. No se eliminan kernels, Snap ni cachés personales. Ver [endurecimiento y medición](docs/hardening.md). Para seleccionar módulos:

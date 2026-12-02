@@ -1,5 +1,6 @@
 ## v2.0.0-preview.9 (experimental)
 
+- Menú interactivo (`scripts/menu.sh`): sin argumentos y en terminal, el instalador pide perfil con fzf (fallback numerado si falta) y confirma el plan exacto antes de mutar; `--menu` lo fuerza. CI, scripts y `--dry-run` sin terminal no cambian de comportamiento; 7 escenarios nuevos en `tests/menu-plan.sh`.
 - Perfil minimal/full, staging de temas, commits fijados, validación de archivos, fuentes selectivas y mantenimiento conservador.
 - Nuevo perfil `--dev` con Node 22 + npm, VS Code, OpenCode fijado con SHA-256 y CLI de desarrollo; respaldo de `~/.bashrc`, `~/.local/bin` y `~/.opencode/bin`.
 - Recuperación de rutas gestionadas y GRUB, cola de extensiones, métricas y pruebas de regresión.

@@ -42,6 +42,12 @@ bash tests/fault-injection.sh --network
 
 Comprueba: GNOME fuera de rango, sesión no GNOME, segunda ejecución concurrente (bloqueo), disco lleno en el preflight, módulo ausente y red caída (3 reintentos + rollback automático sin tocar temas).
 
+Menú interactivo (perfil, plan y confirmación/cancelación, con fzf stubbed y fallback textual):
+
+```bash
+bash tests/menu-plan.sh
+```
+
 Checklist antes de 2.0 estable:
 
 - [ ] Instalar perfil base en VM limpia y repetir instalación sin perder ajustes.

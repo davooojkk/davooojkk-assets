@@ -9,6 +9,7 @@ Default/minimal: shortcuts, keyboard, desktop, terminal, btop.
 Full: adds browser, store, blur, clipboard, tiling, lockscreen.
 Dev: minimal plus developer tools (Node, VS Code, OpenCode, CLI extras).
 Modules: shortcuts keyboard wallpaper desktop terminal browser store gestures blur clipboard tiling btop dev lockscreen debloat dualboot grub-theme plymouth finish low-effects cleanup doctor
+--menu: interactive profile menu (default when run without arguments in a terminal).
 --dev: developer profile (minimal + dev); never installed unless requested.
 --gtk4: opt into Orchis libadwaita override (default in desktop profile).
 --native-gtk4: leave existing GTK4 configuration unchanged.
@@ -17,17 +18,24 @@ Modules: shortcuts keyboard wallpaper desktop terminal browser store gestures bl
 --auto-menu: when another OS is detected, enable the permanent GRUB menu without asking.
 TXT
 }
-mods=(); dry=0; profile=; GTK4=1; gtk_choice=; AUTO_MENU=0
+mods=(); dry=0; profile=; GTK4=1; gtk_choice=; AUTO_MENU=0; want_menu=
 order=(shortcuts keyboard wallpaper desktop terminal browser store gestures blur clipboard tiling btop dev lockscreen debloat dualboot grub-theme plymouth finish low-effects cleanup doctor)
 for arg in "$@"; do
  case "$arg" in
- --help|-h) usage; exit 0;; --dry-run) dry=1;;
+ --help|-h) usage; exit 0;; --dry-run) dry=1;; --menu) want_menu=1;;
  --minimal|--full|--dev) [[ -z $profile || $profile == "${arg#--}" ]] || die 'Choose one profile'; profile=${arg#--};;
  --gtk4|--native-gtk4) [[ -z $gtk_choice || $gtk_choice == "$arg" ]] || die 'Choose one GTK4 option'; gtk_choice=$arg; if [[ $arg == --gtk4 ]]; then GTK4=1; else GTK4=0; fi;;
  --auto-menu) AUTO_MENU=1;;
  *) valid=0; for m in "${order[@]}"; do [[ $arg != "--$m" ]] || valid=1; done; ((valid)) || { usage; exit 2; }; mods+=("${arg#--}");;
  esac
 done
+# The menu only turns a bare invocation into an explicit profile choice; it never
+# combines with a requested profile or modules, and skips itself without a terminal.
+[[ -n $want_menu && ( -n $profile || ${#mods[@]} -gt 0 ) ]] && die '--menu does not take a profile or modules.'
+if [[ -z $profile && ${#mods[@]} == 0 && ( -n $want_menu || ( -t 0 && -t 1 ) ) ]]; then
+ source "$ROOT/scripts/menu.sh"
+ if ! profile=$(menu_pick_profile ${want_menu:+force}); then echo 'Instalación cancelada.' >&2; exit 0; fi
+fi
 if [[ $profile == full ]]; then mods+=(shortcuts keyboard desktop terminal browser store blur clipboard tiling btop lockscreen)
 elif [[ $profile == dev ]]; then mods+=(shortcuts keyboard desktop terminal btop dev)
 elif [[ $profile == minimal || ${#mods[@]} == 0 ]]; then mods+=(shortcuts keyboard desktop terminal btop); fi
@@ -49,6 +57,12 @@ command -v gnome-shell >/dev/null || die 'GNOME Shell not found.'
 GNOME_MAJOR=$(gnome-shell --version | grep -oE '[0-9]+' | head -1)
 [[ $GNOME_MAJOR =~ ^(46|47|48|49|50|51)$ ]] || die "GNOME $GNOME_MAJOR not in target range."
 export GNOME_MAJOR GTK4 STATE ROOT
+# Go/no-go: the user sees the exact plan once, before anything is created.
+# Non-interactive runs (CI, scripts) skip it and keep their historical behaviour.
+if [[ $dry == 0 && ( -t 0 || -n $want_menu ) ]]; then
+ source "$ROOT/scripts/menu.sh"
+ if ! menu_confirm_plan "${plan[@]}" ${want_menu:+force}; then echo 'Instalación cancelada.' >&2; exit 0; fi
+fi
 WORK_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/davooojkk-assets.XXXXXXXX"); export WORK_ROOT
 trap 'rm -rf -- "$WORK_ROOT"' EXIT
 BACKUP=$(mktemp -d "$STATE/backup-XXXXXXXX"); export BACKUP
